@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-primary: #00685d;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #008376;
+  --color-on-primary-container: #f4fffb;
+  --color-inverse-primary: #70d8c8;
+  
+  --color-secondary: #526069;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d3e2ed;
+  --color-on-secondary-container: #56656e;
+  
+  --color-tertiary: #006b1b;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #1e862d;
+  --color-on-tertiary-container: #f7fff1;
+  
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  
+  --color-background: #f9f9f9;
+  --color-on-background: #1a1c1c;
+  
+  --color-surface: #ffffff;
+  --color-surface-dim: #dadada;
+  --color-surface-bright: #f9f9f9;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3f3f3;
+  --color-surface-container: #eeeeee;
+  --color-surface-container-high: #e8e8e8;
+  --color-surface-container-highest: #e2e2e2;
+  
+  --color-on-surface: #1a1c1c;
+  --color-on-surface-variant: #3d4946;
+  --color-surface-variant: #e2e2e2;
+  
+  --color-outline: #6d7a77;
+  --color-outline-variant: #bcc9c5;
+
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --shadow-soft-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide scrollbar for a cleaner UI as per design */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
