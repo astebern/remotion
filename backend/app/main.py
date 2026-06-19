@@ -207,11 +207,7 @@ def build_session_result(session: dict[str, Any]) -> dict[str, Any]:
         imu_records = records["imu"]
         live_imu_data = bool(imu_records)
         recorded_reps = get_max_int(imu_records, "rep_count")
-        valid_repetition = (
-            min(calculate_valid_repetition(recorded_reps, posture_warning), target_reps)
-            if live_imu_data
-            else 0
-        )
+        valid_repetition = recorded_reps if live_imu_data else 0
         average_rom = calculate_session_average_rom(imu_records)
         data_sources = {
             "imu": "live" if live_imu_data else "pending",

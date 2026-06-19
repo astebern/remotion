@@ -144,7 +144,7 @@ def run_elbow_session(base_url: str) -> dict[str, Any]:
     )
     assert_equal(result["status"], "completed", "Elbow result status")
     assert_true(result["duration_seconds"] >= 0, "Elbow duration should exist")
-    assert_true(result["valid_repetition"] > 0, "Elbow reps should be aggregated")
+    assert_equal(result["valid_repetition"], 3, "Elbow reps should be exactly 3")
     assert_equal(result["data_sources"]["imu"], "live", "Elbow IMU source")
     assert_equal(
         result["data_sources"]["finger_extension"],
@@ -171,9 +171,10 @@ def run_finger_extension_session(base_url: str) -> dict[str, Any]:
 
     assert_equal(stop_response["status"], "completed", "Finger stop status")
     assert_equal(result["status"], "completed", "Finger result status")
-    assert_true(
-        result["valid_repetition"] > 0,
-        "Finger Extension reps should be aggregated",
+    assert_equal(
+        result["valid_repetition"],
+        3,
+        "Finger Extension reps should be exactly 3",
     )
     assert_equal(result["data_sources"]["imu"], "not_relevant", "Finger IMU source")
     assert_equal(
