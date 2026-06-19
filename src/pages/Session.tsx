@@ -870,11 +870,11 @@ export default function Session({
   const movementQualityLabel =
     hasCurrentPostureUpdate && latestBackendResult
       ? `${latestBackendResult.movement_quality_score}/100`
-      : '--';
+      : 'Menunggu data';
   const movementQualityDetail =
     hasCurrentPostureUpdate && latestBackendResult
       ? 'Umpan balik postur diperbarui'
-      : 'Menunggu data sesi';
+      : 'Menunggu data sesi langsung';
   const coachingState = getAiCoachingState(
     latestBackendResult?.posture_warning,
     hasCurrentPostureUpdate,
@@ -885,9 +885,7 @@ export default function Session({
   const postureSummary = buildPostureSummary(postureEventCounts);
   const refreshLabel = formatRefreshTime(lastPostureRefreshAt);
   const browserPayloadLabel = formatRefreshTime(lastBrowserPayloadAt);
-  const dataSources = latestBackendResult?.data_sources ?? {};
   const currentDataSources = {
-    ...dataSources,
     imu: isCurrentExerciseImuBased
       ? hasLiveImuData
         ? 'live'
@@ -898,13 +896,22 @@ export default function Session({
         ? 'live'
         : 'pending'
       : 'not_relevant',
-    posture: hasCurrentPostureUpdate ? 'live' : dataSources.posture,
+    posture: hasCurrentPostureUpdate ? 'live' : 'pending',
   } satisfies Record<'imu' | 'finger_extension' | 'posture', FusionSourceState | undefined>;
   const sensorWaitingMessage = getSensorWaitingMessage(exercise.id);
   const exerciseInstructions = getIndonesianInstructions(
     exercise.id,
     exercise.instructions,
   );
+  const postureQualityLabel = hasCurrentPostureUpdate
+    ? `${postureSummary.posture_quality_percent}%`
+    : 'Menunggu AI Kamera';
+  const cameraReliabilityLabel = hasCurrentPostureUpdate
+    ? `${postureSummary.camera_reliability_percent}%`
+    : 'Menunggu AI Kamera';
+  const aiFrameCountLabel = hasCurrentPostureUpdate
+    ? String(postureSummary.total_ai_frames)
+    : '0';
   const primaryControlLabel =
     sessionStatus === 'running'
       ? 'Jeda'
@@ -1091,6 +1098,7 @@ export default function Session({
       }
 
       setLiveSessionData(null);
+      setLiveResult(null);
       setLocalElapsedSeconds(0);
       setPostureEventCounts(initialPostureEventCounts);
       setLastBrowserPayloadAt(null);
@@ -1312,7 +1320,7 @@ export default function Session({
                     label="Ekstensi Saat Ini"
                     value={
                       currentExtensionPercent === null
-                        ? 'Belum ada'
+                        ? 'Belum tersedia'
                         : `${currentExtensionPercent.toFixed(1)}%`
                     }
                     detail={
@@ -1325,7 +1333,7 @@ export default function Session({
                     label="Indikator Ekstensi"
                     value={
                       currentExtensionIndicator === null
-                        ? 'Belum ada'
+                        ? 'Belum tersedia'
                         : currentExtensionIndicator.toFixed(1)
                     }
                     detail={
@@ -1350,7 +1358,7 @@ export default function Session({
                     label="ROM Saat Ini"
                     value={
                       currentSessionRom === null
-                        ? 'Belum ada'
+                        ? 'Belum tersedia'
                         : formatDegrees(currentSessionRom)
                     }
                     detail={
@@ -1449,7 +1457,7 @@ export default function Session({
                     Kualitas postur
                   </p>
                   <p className="text-base font-bold text-on-surface">
-                    {postureSummary.posture_quality_percent}%
+                    {postureQualityLabel}
                   </p>
                 </div>
                 <div>
@@ -1457,7 +1465,7 @@ export default function Session({
                     Keandalan kamera
                   </p>
                   <p className="text-base font-bold text-on-surface">
-                    {postureSummary.camera_reliability_percent}%
+                    {cameraReliabilityLabel}
                   </p>
                 </div>
                 <div>
@@ -1465,7 +1473,7 @@ export default function Session({
                     Gambar AI
                   </p>
                   <p className="text-base font-bold text-on-surface">
-                    {postureSummary.total_ai_frames}
+                    {aiFrameCountLabel}
                   </p>
                 </div>
               </div>

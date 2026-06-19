@@ -278,7 +278,9 @@ export default function Results({
     async function loadOfficialSessionResult() {
       if (currentSessionResult?.is_temporary_fallback) {
         setOfficialSessionResult(null);
-        setSessionResultMessage(null);
+        setSessionResultMessage(
+          'Hasil resmi sesi belum bisa diambil dari backend. Data sementara tidak ditampilkan sebagai hasil resmi.',
+        );
         return;
       }
 
@@ -374,12 +376,17 @@ export default function Results({
   const activeExercise =
     exerciseDefinitions.find((definition) => definition.id === activeExerciseId) ??
     exerciseDefinitions[0];
-  const preferredSessionResult = officialSessionResult ?? currentSessionResult;
+  const preferredSessionResult =
+    officialSessionResult ??
+    (currentSessionResult?.is_backend_session_result &&
+    !currentSessionResult.is_temporary_fallback
+      ? currentSessionResult
+      : null);
   const currentSessionForExercise =
     preferredSessionResult?.exercise_type === activeExerciseId
       ? preferredSessionResult
       : null;
-  const displayResult = currentSessionForExercise ?? latestResult;
+  const displayResult = currentSessionForExercise;
   const isCurrentSessionResult = Boolean(currentSessionForExercise);
 
   const exerciseSelector = (
@@ -410,40 +417,96 @@ export default function Results({
     </section>
   );
 
-  if (errorMessage && !currentSessionForExercise) {
+  if (!currentSessionForExercise) {
     return (
       <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-6 w-full max-w-6xl mx-auto">
-        {exerciseSelector}
-        <div className="bg-error-container/80 border border-[#ffb4ab] rounded-3xl p-8 shadow-soft">
-          <h2 className="text-2xl font-bold text-on-error-container mb-3">
-            Data hasil tidak tersedia
-          </h2>
-          <p className="text-base text-on-error-container/90">
-            {errorMessage}
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold text-on-background tracking-tight mb-2">
+            Hasil Sesi Saat Ini
+          </h1>
+          <p className="text-lg text-on-surface-variant">
+            Belum ada hasil sesi resmi untuk latihan ini.
           </p>
+          <span className="inline-flex mt-4 px-4 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-bold">
+            Sumber hasil: Menunggu sesi backend resmi
+          </span>
+          {sessionResultMessage && (
+            <p className="text-sm font-semibold text-on-surface-variant mt-2">
+              {sessionResultMessage}
+            </p>
+          )}
         </div>
-      </div>
-    );
-  }
-
-  if ((isLoading || !displayResult) && !currentSessionForExercise) {
-    return (
-      <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-6 w-full max-w-6xl mx-auto">
         {exerciseSelector}
-        <div className="text-on-surface-variant">
-          {emptyMessage ?? 'Memuat hasil...'}
-        </div>
-      </div>
-    );
-  }
-
-  if (!displayResult) {
-    return (
-      <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-6 w-full max-w-6xl mx-auto">
-        {exerciseSelector}
-        <div className="text-on-surface-variant">
-          Belum ada hasil untuk latihan ini.
-        </div>
+        <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+              Hasil Demo/Backend Terakhir
+            </h2>
+            <p className="text-sm text-on-surface-variant mt-1">
+              Data ini hanya referensi demo atau baseline backend. Nilai ini
+              tidak dicampur ke hasil sesi resmi yang sedang ditunggu.
+            </p>
+            <span className="inline-flex mt-3 px-4 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-bold">
+              Sumber hasil: Data demo/baseline
+            </span>
+          </div>
+          {isLoading ? (
+            <p className="text-sm text-on-surface-variant">Memuat hasil referensi...</p>
+          ) : errorMessage ? (
+            <p className="text-sm font-semibold text-on-surface-variant">
+              {errorMessage}
+            </p>
+          ) : latestResult ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+              <div className="bg-surface-container-low rounded-2xl p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  Repetisi Valid
+                </p>
+                <p className="text-xl font-bold text-on-surface mt-2">
+                  {latestResult.valid_repetition}/{latestResult.total_repetition}
+                </p>
+              </div>
+              <div className="bg-surface-container-low rounded-2xl p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  ROM
+                </p>
+                <p className="text-xl font-bold text-on-surface mt-2">
+                  {formatDegrees(latestResult.average_rom)}
+                </p>
+              </div>
+              <div className="bg-surface-container-low rounded-2xl p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  Ekstensi
+                </p>
+                <p className="text-xl font-bold text-on-surface mt-2">
+                  {latestResult.extension_force_indicator == null
+                    ? 'Tidak tersedia'
+                    : latestResult.extension_force_indicator.toFixed(1)}
+                </p>
+              </div>
+              <div className="bg-surface-container-low rounded-2xl p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  Kualitas
+                </p>
+                <p className="text-xl font-bold text-on-surface mt-2">
+                  {latestResult.movement_quality_score}/100
+                </p>
+              </div>
+              <div className="bg-surface-container-low rounded-2xl p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  Postur
+                </p>
+                <p className="text-sm font-semibold text-on-surface mt-2">
+                  {translatePostureWarning(latestResult.posture_warning)}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-on-surface-variant">
+              {emptyMessage ?? 'Belum ada hasil referensi untuk latihan ini.'}
+            </p>
+          )}
+        </section>
       </div>
     );
   }
@@ -470,7 +533,7 @@ export default function Results({
     isCurrentSessionResult,
   );
   const isTemporaryDisplayed = Boolean(
-    sessionResultMessage || currentSessionForExercise?.is_temporary_fallback,
+    currentSessionForExercise?.is_temporary_fallback,
   );
   const currentSessionLabel = isTemporaryDisplayed
     ? 'Hasil resmi sesi belum bisa diambil dari backend. Data sementara ditampilkan sebagai pratinjau.'
