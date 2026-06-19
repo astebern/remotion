@@ -1,32 +1,53 @@
-import { useState } from 'react';
-import Layout from './components/Layout';
+import {useState} from 'react';
+import Layout from './components/layout/Layout';
+import {todaysExerciseId} from './data/exercises';
 import Dashboard from './pages/Dashboard';
 import Exercises from './pages/Exercises';
 import Progress from './pages/Progress';
+import Results from './pages/Results';
 import Session from './pages/Session';
+import type {CurrentSessionResult, ExerciseType} from './types/remotion';
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState('dashboard');
+  const [selectedExerciseId, setSelectedExerciseId] =
+    useState<ExerciseType>(todaysExerciseId);
+  const [currentSessionResult, setCurrentSessionResult] =
+    useState<CurrentSessionResult | null>(null);
 
-  // If in a session, maybe we don't want the side nav? The prompt showed it without a nav.
-  // But to keep navigation simple, we can show it without layout if route === 'session'
-  if (currentRoute === 'session') {
-     return <Session onClose={() => setCurrentRoute('exercises')} />;
+  function handleStartSession(exerciseId: ExerciseType) {
+    setSelectedExerciseId(exerciseId);
+    setCurrentSessionResult(null);
+    setCurrentRoute('session');
   }
 
   return (
     <Layout currentRoute={currentRoute} onNavigate={setCurrentRoute}>
-      {currentRoute === 'dashboard' && <Dashboard onNavigate={setCurrentRoute} />}
-      {currentRoute === 'exercises' && <Exercises onStartSession={() => setCurrentRoute('session')} />}
-      {currentRoute === 'progress' && <Progress />}
-      {currentRoute !== 'dashboard' && currentRoute !== 'exercises' && currentRoute !== 'progress' && (
-        <div className="flex flex-col items-center justify-center h-full text-on-surface-variant min-h-[60vh]">
-          <div className="p-8 bg-surface-container-low rounded-3xl border border-surface-variant/50 max-w-sm text-center shadow-soft">
-             <h2 className="text-2xl font-bold text-on-surface mb-3 tracking-tight">Segera Hadir</h2>
-             <p className="text-base leading-relaxed">Halaman untuk "{currentRoute}" sedang dalam tahap pengembangan.</p>
-          </div>
-        </div>
+      {currentRoute === 'dashboard' && (
+        <Dashboard
+          onNavigate={setCurrentRoute}
+          onStartSession={handleStartSession}
+        />
       )}
+      {currentRoute === 'exercises' && (
+        <Exercises onStartSession={handleStartSession} />
+      )}
+      {currentRoute === 'session' && (
+        <Session
+          selectedExerciseId={selectedExerciseId}
+          onClose={() => setCurrentRoute('exercises')}
+          onSessionComplete={setCurrentSessionResult}
+          onViewResults={() => setCurrentRoute('results')}
+        />
+      )}
+      {currentRoute === 'results' && (
+        <Results
+          selectedExerciseId={selectedExerciseId}
+          currentSessionResult={currentSessionResult}
+          onSelectExercise={setSelectedExerciseId}
+        />
+      )}
+      {currentRoute === 'progress' && <Progress />}
     </Layout>
   );
 }

@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "ReMotion Frontend",
+  "description": "Frontend prototype for the ReMotion post-stroke rehabilitation dashboard.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
