@@ -13,7 +13,15 @@ export type DeviceConnectionState =
   | 'calibrating'
   | 'disconnected';
 
-export type MotionStatus = 'IDLE' | 'MOVING' | 'HOLDING' | 'WAITING' | 'UNKNOWN';
+export type MotionStatus =
+  | 'IDLE'
+  | 'MOVING'
+  | 'HOLDING'
+  | 'WAITING'
+  | 'UNKNOWN'
+  | 'BASELINE'
+  | 'LARGE MOVE'
+  | 'CIRCULAR';
 
 export type GripStatus = 'IDLE' | 'SQUEEZE' | 'RELEASE';
 

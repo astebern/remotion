@@ -14,6 +14,11 @@ import {
 import {useEffect, useRef, useState} from 'react';
 import MetricCard from '../components/ui/MetricCard';
 import {todaysExercise} from '../data/mockData';
+import {
+  useImuWebSocket,
+  type ImuWebSocketStatus,
+} from '../imu/useImuWebSocket';
+import type {ImuExerciseType} from '../imu/imuTypes';
 import {analyzeBrowserVideoFrame} from '../services/browserPoseService';
 import {remotionApi} from '../services/remotionApi';
 import type {
@@ -119,6 +124,14 @@ function formatRefreshTime(value: Date | null): string {
   });
 }
 
+const imuWebSocketStatusLabels: Record<ImuWebSocketStatus, string> = {
+  idle: 'Belum terhubung',
+  connecting: 'Menghubungkan',
+  connected: 'Terhubung',
+  disconnected: 'Terputus',
+  error: 'Gangguan koneksi',
+};
+
 const fusionSourceLabels: Record<FusionSourceState, string> = {
   live: 'Langsung',
   baseline: 'Data dasar',
@@ -216,12 +229,31 @@ function isImuBasedExercise(exerciseType: ExerciseType): boolean {
   );
 }
 
+function toImuExerciseType(exerciseType: ExerciseType): ImuExerciseType {
+  switch (exerciseType) {
+    case 'elbow_flexion':
+    case 'front_arm_raise':
+    case 'side_arm_raise':
+    case 'circular_motion':
+      return exerciseType;
+    case 'finger_extension':
+    default:
+      return 'elbow_flexion';
+  }
+}
+
 function formatMotionStatus(status: SessionLiveData['imu']['motion_status']): string {
   switch (status) {
     case 'IDLE':
       return 'Diam';
+    case 'BASELINE':
+      return 'Baseline';
     case 'MOVING':
       return 'Bergerak';
+    case 'LARGE MOVE':
+      return 'Gerakan besar';
+    case 'CIRCULAR':
+      return 'Melingkar';
     case 'HOLDING':
       return 'Menahan';
     case 'WAITING':
@@ -540,8 +572,22 @@ export default function Session({
     useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [esp32Ip, setEsp32Ip] = useState('');
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isPostingPostureRef = useRef(false);
+  const isSelectedExerciseImuBased = isImuBasedExercise(selectedExerciseId);
+  const activeSessionPatientId =
+    summary?.patient.patient_id ?? activePatientProfile.patient_id;
+  const imuWebSocket = useImuWebSocket({
+    esp32Ip,
+    patientId: activeSessionPatientId,
+    exerciseType: toImuExerciseType(selectedExerciseId),
+    shouldPostToBackend:
+      isSelectedExerciseImuBased &&
+      sessionStatus === 'running' &&
+      backendSession?.status === 'running',
+    onBackendPayload: remotionApi.postImuData,
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -918,6 +964,16 @@ export default function Session({
   const aiFrameCountLabel = hasCurrentPostureUpdate
     ? String(postureSummary.total_ai_frames)
     : '0';
+  const imuLastMessageLabel = formatRefreshTime(imuWebSocket.lastMessageAt);
+  const imuCanConnect =
+    isCurrentExerciseImuBased &&
+    esp32Ip.trim().length > 0 &&
+    imuWebSocket.status !== 'connected' &&
+    imuWebSocket.status !== 'connecting';
+  const imuCanDisconnect =
+    imuWebSocket.status === 'connected' ||
+    imuWebSocket.status === 'connecting';
+  const imuLatestProcessed = imuWebSocket.latestProcessed;
   const primaryControlLabel =
     sessionStatus === 'running'
       ? 'Jeda'
@@ -1095,6 +1151,7 @@ export default function Session({
         setBackendSession(session);
         setSessionStartedAtMs(session.started_at_ms);
         setSessionLifecycleMessage(`ID Sesi: ${session.session_id}`);
+        imuWebSocket.resetSession();
       } catch {
         setSessionLifecycleMessage(
           'Sesi belum bisa dimulai di backend. Pastikan backend berjalan lalu coba lagi.',
@@ -1392,6 +1449,120 @@ export default function Session({
                   ? 'Data flex sensor langsung diterima setelah sesi dimulai. Repetisi dan ekstensi berasal dari payload Finger Extension terbaru.'
                   : sensorWaitingMessage}
             </p>
+          </div>
+
+          <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                IMU Hardware
+              </p>
+              <h2 className="text-2xl font-bold text-on-surface tracking-tight mt-1">
+                Koneksi ESP32
+              </h2>
+              <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                Hubungkan ESP32 melalui WebSocket untuk memproses payload
+                imu_raw di peramban. Data mentah tidak dikirim langsung ke
+                backend.
+              </p>
+            </div>
+            <label className="flex flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                IP ESP32
+              </span>
+              <input
+                value={esp32Ip}
+                onChange={(event) => setEsp32Ip(event.target.value)}
+                placeholder="contoh: 192.168.1.25"
+                disabled={!isCurrentExerciseImuBased}
+                className="h-11 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest px-4 text-sm font-semibold text-on-surface outline-none focus:border-primary disabled:text-on-surface-variant"
+              />
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                onClick={imuWebSocket.connect}
+                disabled={!imuCanConnect}
+                className="h-11 rounded-full bg-primary disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-primary text-sm font-bold shadow-md shadow-primary/20"
+              >
+                Connect IMU
+              </button>
+              <button
+                onClick={imuWebSocket.disconnect}
+                disabled={!imuCanDisconnect}
+                className="h-11 rounded-full bg-surface-container-high disabled:text-on-surface-variant text-on-surface text-sm font-bold border border-outline-variant/30"
+              >
+                Disconnect IMU
+              </button>
+              <button
+                onClick={imuWebSocket.setBaseline}
+                disabled={
+                  !isCurrentExerciseImuBased ||
+                  imuWebSocket.status !== 'connected'
+                }
+                className="h-11 rounded-full bg-secondary-container disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-secondary-container text-sm font-bold"
+              >
+                Set Baseline IMU
+              </button>
+            </div>
+            <div className="bg-surface-container-lowest rounded-2xl p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                Status IMU
+              </p>
+              <p className="text-sm font-semibold text-on-surface mt-2">
+                {isCurrentExerciseImuBased
+                  ? imuWebSocketStatusLabels[imuWebSocket.status]
+                  : 'Tidak relevan untuk latihan ini'}
+              </p>
+              <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">
+                {isCurrentExerciseImuBased
+                  ? imuWebSocket.message
+                  : 'Latihan Finger Extension menggunakan flex sensor, bukan IMU.'}
+              </p>
+              <div className="grid grid-cols-2 gap-3 mt-4">
+                <div>
+                  <p className="text-xs text-on-surface-variant">
+                    Payload diproses
+                  </p>
+                  <p className="text-base font-bold text-on-surface">
+                    {imuWebSocket.processedCount}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-on-surface-variant">
+                    Payload terkirim
+                  </p>
+                  <p className="text-base font-bold text-on-surface">
+                    {imuWebSocket.postedCount}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-on-surface-variant">
+                    Pesan diabaikan
+                  </p>
+                  <p className="text-base font-bold text-on-surface">
+                    {imuWebSocket.ignoredCount}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-on-surface-variant">
+                    Data terakhir
+                  </p>
+                  <p className="text-base font-bold text-on-surface">
+                    {imuLastMessageLabel}
+                  </p>
+                </div>
+              </div>
+              {imuLatestProcessed && (
+                <p className="text-xs font-semibold text-on-surface-variant mt-4 leading-relaxed">
+                  Repetisi prosesor: {imuLatestProcessed.rep_count}. ROM
+                  perkiraan dari delta pitch/roll:{' '}
+                  {Math.max(
+                    Math.abs(imuLatestProcessed.delta_pitch),
+                    Math.abs(imuLatestProcessed.delta_roll),
+                  ).toFixed(1)}
+                  deg. Status: {formatMotionStatus(imuLatestProcessed.motion_status)}.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-5">

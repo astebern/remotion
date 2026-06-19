@@ -132,7 +132,7 @@ export interface ImuBackendPayload {
   gz: number;
   pitch: number;
   roll: number;
-  motion_status: string;
+  motion_status: ImuMotionStatus;
   rep_count: number;
 }
 

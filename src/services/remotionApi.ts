@@ -132,7 +132,10 @@ function normalizeMotionStatus(value: unknown): SessionLiveData['imu']['motion_s
     value === 'MOVING' ||
     value === 'HOLDING' ||
     value === 'WAITING' ||
-    value === 'UNKNOWN'
+    value === 'UNKNOWN' ||
+    value === 'BASELINE' ||
+    value === 'LARGE MOVE' ||
+    value === 'CIRCULAR'
   ) {
     return value;
   }
