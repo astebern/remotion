@@ -7,12 +7,15 @@ import {
   Timer,
   TrendingUp,
 } from 'lucide-react';
-import {mockPatient} from '../../data/mockData';
+import type {PatientProfile} from '../../types/remotion';
 
 interface LayoutProps {
   children: ReactNode;
   currentRoute: string;
   onNavigate: (route: string) => void;
+  patientProfiles: PatientProfile[];
+  activePatientProfile: PatientProfile;
+  onPatientProfileChange: (patientId: string) => void;
 }
 
 const navItems = [
@@ -38,6 +41,9 @@ export default function Layout({
   children,
   currentRoute,
   onNavigate,
+  patientProfiles,
+  activePatientProfile,
+  onPatientProfileChange,
 }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row font-sans">
@@ -45,14 +51,29 @@ export default function Layout({
         <div className="font-semibold text-2xl text-primary tracking-tight">
           ReMotion
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <label className="sr-only" htmlFor="mobile-patient-profile">
+            Profil Pasien
+          </label>
+          <select
+            id="mobile-patient-profile"
+            value={activePatientProfile.patient_id}
+            onChange={(event) => onPatientProfileChange(event.target.value)}
+            className="max-w-[9rem] h-9 rounded-full bg-surface-container-low px-3 text-xs font-bold text-on-surface border border-surface-variant"
+          >
+            {patientProfiles.map((profile) => (
+              <option key={profile.patient_id} value={profile.patient_id}>
+                {profile.patient_id}
+              </option>
+            ))}
+          </select>
           <div className="text-on-surface-variant p-2 rounded-full">
             <Bell size={24} />
           </div>
           <div className="h-9 w-9 rounded-full overflow-hidden border border-surface-variant">
             <img
               src={avatarUrl}
-              alt={mockPatient.name}
+              alt={activePatientProfile.name}
               className="w-full h-full object-cover"
             />
           </div>
@@ -100,18 +121,44 @@ export default function Layout({
           <div className="flex items-center gap-3 px-4 py-3 mt-4 bg-surface rounded-2xl border border-surface-variant/50 shadow-sm">
             <img
               src={avatarUrl}
-              alt={mockPatient.name}
+              alt={activePatientProfile.name}
               className="w-11 h-11 rounded-full object-cover"
             />
             <div className="flex-1 min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-primary">
+                Profil Pasien
+              </p>
               <p className="font-semibold text-base text-on-surface truncate">
-                {mockPatient.name}
+                {activePatientProfile.name}
               </p>
               <p className="text-xs font-medium text-on-surface-variant truncate">
-                ID: {mockPatient.patient_id}
+                ID Pasien: {activePatientProfile.patient_id}
               </p>
+              {activePatientProfile.is_test_profile && (
+                <p className="text-xs font-semibold text-secondary mt-1">
+                  Mode testing
+                </p>
+              )}
             </div>
           </div>
+          <label
+            className="text-xs font-bold uppercase tracking-widest text-on-surface-variant px-4 mt-2"
+            htmlFor="patient-profile"
+          >
+            Pilih profil
+          </label>
+          <select
+            id="patient-profile"
+            value={activePatientProfile.patient_id}
+            onChange={(event) => onPatientProfileChange(event.target.value)}
+            className="mx-4 h-11 rounded-2xl bg-surface text-on-surface border border-surface-variant px-3 text-sm font-semibold"
+          >
+            {patientProfiles.map((profile) => (
+              <option key={profile.patient_id} value={profile.patient_id}>
+                {profile.label}
+              </option>
+            ))}
+          </select>
         </div>
       </aside>
 

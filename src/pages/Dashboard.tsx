@@ -23,6 +23,7 @@ import type {
   FusionSourceState,
   LiveSensorState,
   LiveSensorStatus,
+  PatientProfile,
   ResultConfidence,
   SensorRecordsCount,
   SensorSource,
@@ -36,6 +37,7 @@ import {
 } from '../utils/formatters';
 
 interface DashboardProps {
+  activePatientProfile: PatientProfile;
   onNavigate: (route: string) => void;
   onStartSession: (exerciseId: ExerciseType) => void;
 }
@@ -272,6 +274,7 @@ function formatBackendModeMessage(mode: string): string {
 }
 
 export default function Dashboard({
+  activePatientProfile,
   onNavigate,
   onStartSession,
 }: DashboardProps) {
@@ -302,7 +305,10 @@ export default function Dashboard({
           setErrorMessage(null);
         }
         const [dashboardSummary, exerciseCatalog] = await Promise.all([
-          remotionApi.getDashboardSummary(),
+          remotionApi.getDashboardSummary(
+            activePatientProfile.patient_id,
+            activePatientProfile.name,
+          ),
           remotionApi.getExercises(),
         ]);
         let recordsCount: SensorRecordsCount | null = null;
@@ -357,7 +363,7 @@ export default function Dashboard({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [activePatientProfile.name, activePatientProfile.patient_id]);
 
   useEffect(() => {
     if (!summary) {
@@ -485,15 +491,15 @@ export default function Dashboard({
   const postureState = getPostureState(latestResult.posture_warning);
   const movementQuality = latestResult.movement_quality_score;
   const cameraDevice = getDeviceByType(summary.device_status, 'camera');
+  const dataSources = latestResult.data_sources ?? {};
   const postureRecordLabel =
     sensorRecordsCount === null
       ? 'Jumlah data postur belum dimuat'
       : `${sensorRecordsCount.posture_records} data postur diterima`;
   const hasAiPostureFeedback =
-    (sensorRecordsCount?.posture_records ?? 0) > 0 &&
-    Boolean(latestResult.posture_warning || latestResult.feedback);
+    dataSources.posture === 'live' ||
+    (summary.backend_mock_mode.mode === 'mock' && dataSources.posture === 'demo');
   const aiRefreshLabel = formatRefreshTime(lastPostureRefreshAt);
-  const dataSources = latestResult.data_sources ?? {};
   const activeExercises = exercises.filter((exercise) =>
     activeExerciseIds.includes(exercise.id),
   );

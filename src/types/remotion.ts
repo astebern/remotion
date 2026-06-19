@@ -229,6 +229,11 @@ export interface Patient {
   name: string;
 }
 
+export interface PatientProfile extends Patient {
+  label: string;
+  is_test_profile?: boolean;
+}
+
 export interface DeviceStatus {
   id: string;
   label: string;

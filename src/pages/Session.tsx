@@ -25,6 +25,7 @@ import type {
   ExerciseResult,
   ExerciseType,
   FusionSourceState,
+  PatientProfile,
   PostureData,
   ResultConfidence,
   SensorSource,
@@ -39,6 +40,7 @@ import {
 } from '../utils/formatters';
 
 interface SessionProps {
+  activePatientProfile: PatientProfile;
   selectedExerciseId: ExerciseType;
   onClose?: () => void;
   onSessionComplete?: (result: CurrentSessionResult) => void;
@@ -502,6 +504,7 @@ function backendSessionResultToCurrentSessionResult(
 }
 
 export default function Session({
+  activePatientProfile,
   selectedExerciseId,
   onClose,
   onSessionComplete,
@@ -552,7 +555,10 @@ export default function Session({
 
         const [exerciseCatalog, dashboardSummary] = await Promise.all([
           remotionApi.getExercises(),
-          remotionApi.getDashboardSummary(),
+          remotionApi.getDashboardSummary(
+            activePatientProfile.patient_id,
+            activePatientProfile.name,
+          ),
         ]);
         const selectedExercise =
           exerciseCatalog.find((item) => item.id === selectedExerciseId) ??
@@ -608,7 +614,7 @@ export default function Session({
     return () => {
       isMounted = false;
     };
-  }, [selectedExerciseId]);
+  }, [activePatientProfile.name, activePatientProfile.patient_id, selectedExerciseId]);
 
   useEffect(() => {
     if (!summary || summary.backend_mock_mode.mode !== 'api') {
@@ -948,7 +954,7 @@ export default function Session({
         await waitForVideoData(probeVideo);
         await analyzeBrowserVideoFrame(
           probeVideo,
-          summary?.patient.patient_id ?? 'P001',
+          summary?.patient.patient_id ?? activePatientProfile.patient_id,
           selectedExerciseId,
         );
         probeVideo.pause();
@@ -1001,7 +1007,7 @@ export default function Session({
 
     return {
       session_id: backendSession?.session_id,
-      patient_id: summary?.patient.patient_id ?? 'P001',
+      patient_id: summary?.patient.patient_id ?? activePatientProfile.patient_id,
       exercise_type: selectedExerciseId,
       status: 'completed',
       started_at_ms: backendSession?.started_at_ms ?? sessionStartedAtMs ?? undefined,

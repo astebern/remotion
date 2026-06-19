@@ -16,12 +16,14 @@ import type {
   ExerciseResult,
   ExerciseType,
   FusionSourceState,
+  PatientProfile,
   ResultConfidence,
   SessionPostureSummary,
 } from '../types/remotion';
 import {formatDegrees, formatPercent} from '../utils/formatters';
 
 interface ResultsProps {
+  activePatientProfile: PatientProfile;
   selectedExerciseId: ExerciseType;
   currentSessionResult?: CurrentSessionResult | null;
   onSelectExercise?: (exerciseId: ExerciseType) => void;
@@ -253,6 +255,7 @@ function isMissingResultError(error: unknown): boolean {
 }
 
 export default function Results({
+  activePatientProfile,
   selectedExerciseId,
   currentSessionResult,
   onSelectExercise,
@@ -281,6 +284,12 @@ export default function Results({
         setSessionResultMessage(
           'Hasil resmi sesi belum bisa diambil dari backend. Data sementara tidak ditampilkan sebagai hasil resmi.',
         );
+        return;
+      }
+
+      if (currentSessionResult?.patient_id !== activePatientProfile.patient_id) {
+        setOfficialSessionResult(null);
+        setSessionResultMessage(null);
         return;
       }
 
@@ -320,7 +329,7 @@ export default function Results({
     return () => {
       isMounted = false;
     };
-  }, [currentSessionResult]);
+  }, [activePatientProfile.patient_id, currentSessionResult]);
 
   useEffect(() => {
     let isMounted = true;
@@ -334,7 +343,7 @@ export default function Results({
         }
 
         const result = await remotionApi.getExerciseResult(
-          'P001',
+          activePatientProfile.patient_id,
           activeExerciseId,
         );
 
@@ -366,7 +375,7 @@ export default function Results({
     return () => {
       isMounted = false;
     };
-  }, [activeExerciseId]);
+  }, [activeExerciseId, activePatientProfile.patient_id]);
 
   function handleSelectExercise(exerciseId: ExerciseType) {
     setActiveExerciseId(exerciseId);
@@ -379,6 +388,7 @@ export default function Results({
   const preferredSessionResult =
     officialSessionResult ??
     (currentSessionResult?.is_backend_session_result &&
+    currentSessionResult.patient_id === activePatientProfile.patient_id &&
     !currentSessionResult.is_temporary_fallback
       ? currentSessionResult
       : null);

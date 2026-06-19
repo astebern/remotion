@@ -65,6 +65,28 @@ function withRuntimeMockMode(summary: DashboardSummary): DashboardSummary {
   };
 }
 
+function withPatientContext(
+  summary: DashboardSummary,
+  patient: Patient,
+): DashboardSummary {
+  return {
+    ...summary,
+    patient,
+    latest_exercise_result: {
+      ...summary.latest_exercise_result,
+      patient_id: patient.patient_id,
+    },
+    session_state: {
+      ...summary.session_state,
+      patient_id: patient.patient_id,
+    },
+    posture_warning: {
+      ...summary.posture_warning,
+      patient_id: patient.patient_id,
+    },
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -761,16 +783,27 @@ async function requestJson<T>(
 }
 
 export const remotionApi = {
-  async getDashboardSummary(): Promise<DashboardSummary> {
+  async getDashboardSummary(
+    patientId = 'P001',
+    patientName?: string,
+  ): Promise<DashboardSummary> {
+    const patient = {
+      patient_id: patientId,
+      name: patientName ?? mockDashboardSummary.patient.name,
+    };
+
     if (USE_MOCK_DATA) {
-      return withRuntimeMockMode(mockDashboardSummary);
+      return withPatientContext(
+        withRuntimeMockMode(mockDashboardSummary),
+        patient,
+      );
     }
 
     const response = await requestJson<unknown>(
-      '/api/dashboard-summary?patient_id=P001',
+      `/api/dashboard-summary${makeQuery({patient_id: patientId})}`,
     );
 
-    return normalizeDashboardSummary(response);
+    return withPatientContext(normalizeDashboardSummary(response), patient);
   },
 
   async getExercises(): Promise<ExerciseDefinition[]> {
@@ -805,13 +838,13 @@ export const remotionApi = {
     return normalizeExerciseResult(response);
   },
 
-  async getPatientProgress(): Promise<PatientProgress> {
+  async getPatientProgress(patientId = 'P001'): Promise<PatientProgress> {
     if (USE_MOCK_DATA) {
       return mockPatientProgress;
     }
 
     const response = await requestJson<unknown>(
-      '/api/patient-progress?patient_id=P001',
+      `/api/patient-progress${makeQuery({patient_id: patientId})}`,
     );
 
     return normalizePatientProgress(response);
@@ -823,7 +856,7 @@ export const remotionApi = {
     }
 
     const response = await requestJson<unknown>(
-      `/api/session-history?patient_id=${patientId}`,
+      `/api/session-history${makeQuery({patient_id: patientId})}`,
     );
 
     return response as SessionHistoryResponse;

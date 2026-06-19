@@ -7,12 +7,21 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import {remotionApi} from '../services/remotionApi';
-import type {PatientProgress} from '../types/remotion';
+import type {
+  PatientProfile,
+  PatientProgress,
+  SessionHistoryResponse,
+} from '../types/remotion';
 import {formatDegrees, formatPercent} from '../utils/formatters';
 
-export default function Progress() {
+interface ProgressProps {
+  activePatientProfile: PatientProfile;
+}
+
+export default function Progress({activePatientProfile}: ProgressProps) {
   const [progress, setProgress] = useState<PatientProgress | null>(null);
-  const [sessionHistory, setSessionHistory] = useState<import('../types/remotion').SessionHistoryResponse | null>(null);
+  const [sessionHistory, setSessionHistory] =
+    useState<SessionHistoryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastLoadedAt, setLastLoadedAt] = useState<Date | null>(null);
@@ -23,8 +32,8 @@ export default function Progress() {
       setErrorMessage(null);
 
       const [patientProgress, history] = await Promise.all([
-        remotionApi.getPatientProgress(),
-        remotionApi.getSessionHistory(),
+        remotionApi.getPatientProgress(activePatientProfile.patient_id),
+        remotionApi.getSessionHistory(activePatientProfile.patient_id),
       ]);
 
       setProgress(patientProgress);
@@ -43,7 +52,7 @@ export default function Progress() {
 
   useEffect(() => {
     void loadProgress();
-  }, []);
+  }, [activePatientProfile.patient_id]);
 
   if (errorMessage) {
     return (
@@ -85,6 +94,10 @@ export default function Progress() {
           </h2>
           <p className="text-lg text-on-surface-variant">
             {progress.progress_message}
+          </p>
+          <p className="text-sm font-semibold text-on-surface-variant mt-2">
+            Profil Pasien: {activePatientProfile.name} · ID Pasien:{' '}
+            {activePatientProfile.patient_id}
           </p>
           <p className="text-xs text-on-surface-variant mt-2">
             Fitur ini membantu memantau latihan dan tidak menggantikan evaluasi fisioterapis.
