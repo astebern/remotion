@@ -29,6 +29,7 @@ from app.storage import (
     get_running_session,
     get_session,
     get_session_result,
+    get_all_session_results,
     get_session_sensor_records,
     get_sensor_records_count,
     update_session,
@@ -735,32 +736,59 @@ def get_exercise_result(
     )
 
 
-@app.get("/api/patient-progress")
-def get_patient_progress(patient_id: str = Query(default="P001")):
-    records = get_patient_records(patient_id)
-
-    latest_result = build_fused_exercise_result_response(
-        patient_id=patient_id,
-        exercise_type="elbow_flexion",
-    )
-
+@app.get("/api/session-history")
+def get_session_history(patient_id: str = Query(default="P001")):
     return {
         "patient_id": patient_id,
-        "weekly_progress": WEEKLY_PROGRESS,
-        "summary": {
-            "imu_records": len(records["imu"]),
-            "grip_records": len(records["grip"]),
-            "finger_extension_records": len(records["finger_extension"]),
-            "posture_records": len(records["posture"]),
-            "total_records": len(records["imu"]) + len(records["grip"]) + len(records["finger_extension"]) + len(records["posture"]),
-            "adherence_percent": 86,
-            "average_rom": 68,
-            "average_grip_strength": 54.7,
-            "average_extension_force": 54.7,
-            "average_movement_quality": latest_result["movement_quality_score"],
-        },
-        "latest_result": latest_result,
-        "note": "Progress is generated from prototype in-memory data and mock weekly trend.",
+        "sessions": get_all_session_results(patient_id)
+    }
+
+
+@app.get("/api/patient-progress")
+def get_patient_progress(patient_id: str = Query(default="P001")):
+    sessions = get_all_session_results(patient_id)
+    
+    if not sessions:
+        return {
+            "completed_session_count": 0,
+            "total_valid_repetitions": 0,
+            "total_duration_seconds": 0,
+            "average_movement_quality": 0,
+            "average_rom": 0,
+            "average_extension_indicator": 0,
+            "most_common_posture_warning": "Tidak ada",
+            "latest_session_at_ms": 0,
+            "data_basis": "no_session_data",
+            "progress_message": "Belum ada histori sesi latihan resmi. Mulai dan selesaikan sesi latihan terlebih dahulu agar perkembangan dapat dihitung."
+        }
+
+    valid_reps = sum(s.get("valid_repetition", 0) for s in sessions)
+    duration = sum(s.get("duration_seconds", 0) for s in sessions)
+    
+    roms = [s.get("average_rom") for s in sessions if s.get("average_rom") is not None]
+    exts = [s.get("extension_force_indicator") for s in sessions if s.get("extension_force_indicator") is not None]
+    quals = [s.get("movement_quality_score") for s in sessions if s.get("movement_quality_score") is not None]
+    
+    avg_rom = round(sum(roms) / len(roms)) if roms else 0
+    avg_ext = round(sum(exts) / len(exts)) if exts else 0
+    avg_qual = round(sum(quals) / len(quals)) if quals else 0
+    
+    warnings = [s.get("posture_warning") for s in sessions if s.get("posture_warning")]
+    most_common_warning = max(set(warnings), key=warnings.count) if warnings else "Posture acceptable"
+    
+    latest_session_at_ms = max((s.get("ended_at_ms", 0) for s in sessions), default=0)
+
+    return {
+        "completed_session_count": len(sessions),
+        "total_valid_repetitions": valid_reps,
+        "total_duration_seconds": duration,
+        "average_movement_quality": avg_qual,
+        "average_rom": avg_rom,
+        "average_extension_indicator": avg_ext,
+        "most_common_posture_warning": most_common_warning,
+        "latest_session_at_ms": latest_session_at_ms,
+        "data_basis": "session_history",
+        "progress_message": "Perkembangan dihitung dari sesi aktual."
     }
 
 

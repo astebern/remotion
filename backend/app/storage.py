@@ -154,6 +154,15 @@ def get_session_result(
     return matches[-1] if matches else None
 
 
+def get_all_session_results(patient_id: str) -> list[dict[str, Any]]:
+    return [
+        item
+        for item in session_result_records
+        if item["patient_id"] == patient_id
+    ]
+
+
+
 def get_session_sensor_records(
     patient_id: str,
     exercise_type: str,

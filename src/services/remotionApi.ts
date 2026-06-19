@@ -23,6 +23,7 @@ import type {
   IMUData,
   LiveSensorState,
   LiveSensorStatus,
+  SessionHistoryResponse,
   Patient,
   PatientProgress,
   PostureData,
@@ -711,134 +712,26 @@ function makeQuery(params: Record<string, string | undefined>): string {
   return query ? `?${query}` : '';
 }
 
-function normalizeTrend(
-  weeklyProgress: unknown,
-  field: string,
-  fallback: Array<{label: string; value: number}>,
-): Array<{label: string; value: number}> {
-  if (!Array.isArray(weeklyProgress)) {
-    return fallback;
-  }
 
-  const points = weeklyProgress
-    .map((point) => {
-      if (!isRecord(point)) {
-        return null;
-      }
-
-      const label = asString(point.day ?? point.label, '');
-      const value = point[field];
-
-      if (!label || typeof value !== 'number') {
-        return null;
-      }
-
-      return {label, value};
-    })
-    .filter((point): point is {label: string; value: number} => point !== null);
-
-  return points.length > 0 ? points : fallback;
-}
-
-function normalizeSessionTrend(
-  weeklyProgress: unknown,
-): Array<{label: string; completed: number}> {
-  if (!Array.isArray(weeklyProgress)) {
-    return mockPatientProgress.session_trend;
-  }
-
-  const points = weeklyProgress
-    .map((point) => {
-      if (!isRecord(point)) {
-        return null;
-      }
-
-      const label = asString(point.day ?? point.label, '');
-      const completed = asNumber(point.adherence ?? point.completed, 0);
-
-      if (!label) {
-        return null;
-      }
-
-      return {label, completed};
-    })
-    .filter(
-      (point): point is {label: string; completed: number} => point !== null,
-    );
-
-  return points.length > 0 ? points : mockPatientProgress.session_trend;
-}
 
 function normalizePatientProgress(payload: unknown): PatientProgress {
   if (!isRecord(payload)) {
-    return mockPatientProgress;
+    return mockPatientProgress as unknown as PatientProgress;
   }
-
-  if (
-    Array.isArray(payload.range_of_motion_trend) &&
-    Array.isArray(payload.extension_force_trend) &&
-    Array.isArray(payload.movement_quality_trend)
-  ) {
-    return payload as unknown as PatientProgress;
-  }
-
-  const summary = isRecord(payload.summary) ? payload.summary : {};
-  const weeklyProgress = payload.weekly_progress;
-  const latestResult = normalizeExerciseResult(payload.latest_result);
-  const sessionTrend = normalizeSessionTrend(weeklyProgress);
-  const sessionsCompleted = sessionTrend.reduce(
-    (total, point) => total + point.completed,
-    0,
-  );
-  const sessionsTarget = sessionTrend.length || mockPatientProgress.sessions_target;
 
   return {
-    patient_id: asString(payload.patient_id, mockPatientProgress.patient_id),
-    patient_name: mockPatientProgress.patient_name,
-    period_start: mockPatientProgress.period_start,
-    period_end: mockPatientProgress.period_end,
-    sessions_completed: sessionsCompleted,
-    sessions_target: sessionsTarget,
-    adherence_percent: asNumber(
-      summary.adherence_percent,
-      Math.round((sessionsCompleted / Math.max(sessionsTarget, 1)) * 100),
-    ),
-    average_accuracy_percent: asNumber(
-      latestResult.movement_quality_score,
-      mockPatientProgress.average_accuracy_percent,
-    ),
-    average_rom: asNumber(summary.average_rom, latestResult.average_rom),
-    average_movement_quality_score: asNumber(
-      summary.average_movement_quality,
-      latestResult.movement_quality_score,
-    ),
-    extension_force_indicator: asNullableNumber(
-      summary.average_extension_force ?? latestResult.extension_force_indicator ?? latestResult.grip_strength_indicator,
-    ),
-    grip_strength_indicator: asNullableNumber(
-      summary.average_grip_strength ?? latestResult.grip_strength_indicator,
-    ),
-    session_trend: sessionTrend,
-    range_of_motion_trend: normalizeTrend(
-      weeklyProgress,
-      'rom',
-      mockPatientProgress.range_of_motion_trend,
-    ),
-    extension_force_trend: normalizeTrend(
-      weeklyProgress,
-      'extension_force_indicator',
-      mockPatientProgress.extension_force_trend,
-    ),
-    grip_strength_trend: normalizeTrend(
-      weeklyProgress,
-      'grip_strength',
-      mockPatientProgress.grip_strength_trend ?? [],
-    ),
-    movement_quality_trend: normalizeTrend(
-      weeklyProgress,
-      'movement_quality',
-      mockPatientProgress.movement_quality_trend,
-    ),
+    completed_session_count: asNumber(payload.completed_session_count, 0),
+    total_valid_repetitions: asNumber(payload.total_valid_repetitions, 0),
+    total_duration_seconds: asNumber(payload.total_duration_seconds, 0),
+    average_movement_quality: asNumber(payload.average_movement_quality, 0),
+    average_rom: asNumber(payload.average_rom, 0),
+    average_extension_indicator: asNumber(payload.average_extension_indicator, 0),
+    most_common_posture_warning: asString(payload.most_common_posture_warning, ''),
+    latest_session_at_ms: asNumber(payload.latest_session_at_ms, 0),
+    data_basis: (payload.data_basis === 'session_history' || payload.data_basis === 'no_session_data') 
+      ? payload.data_basis as 'session_history' | 'no_session_data' 
+      : 'demo_baseline',
+    progress_message: asString(payload.progress_message, ''),
   };
 }
 
@@ -922,6 +815,18 @@ export const remotionApi = {
     );
 
     return normalizePatientProgress(response);
+  },
+
+  async getSessionHistory(patientId = 'P001'): Promise<SessionHistoryResponse> {
+    if (USE_MOCK_DATA) {
+      return { patient_id: patientId, sessions: [] };
+    }
+
+    const response = await requestJson<unknown>(
+      `/api/session-history?patient_id=${patientId}`,
+    );
+
+    return response as SessionHistoryResponse;
   },
 
   async getDeviceStatus(): Promise<DeviceStatus[]> {

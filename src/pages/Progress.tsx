@@ -10,147 +10,9 @@ import {remotionApi} from '../services/remotionApi';
 import type {PatientProgress} from '../types/remotion';
 import {formatDegrees, formatPercent} from '../utils/formatters';
 
-interface TrendPoint {
-  label: string;
-  value: number;
-}
-
-interface TrendCardProps {
-  title: string;
-  subtitle: string;
-  points: TrendPoint[];
-  accentClassName: string;
-  summary: string;
-}
-
-function buildTrendPath(values: number[], width: number, height: number): string {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = Math.max(max - min, 1);
-  const step = width / Math.max(values.length - 1, 1);
-
-  return values
-    .map((value, index) => {
-      const x = index * step;
-      const y = height - ((value - min) / range) * (height - 20) - 10;
-
-      return `${index === 0 ? 'M' : 'L'} ${x},${y}`;
-    })
-    .join(' ');
-}
-
-function formatTrendLabel(label: string): string {
-  const labelMap: Record<string, string> = {
-    Mon: 'Sen',
-    Tue: 'Sel',
-    Wed: 'Rab',
-    Thu: 'Kam',
-    Fri: 'Jum',
-    Sat: 'Sab',
-    Sun: 'Min',
-    Monday: 'Senin',
-    Tuesday: 'Selasa',
-    Wednesday: 'Rabu',
-    Thursday: 'Kamis',
-    Friday: 'Jumat',
-    Saturday: 'Sabtu',
-    Sunday: 'Minggu',
-  };
-
-  return labelMap[label] ?? label;
-}
-
-function TrendCard({
-  title,
-  subtitle,
-  points,
-  accentClassName,
-  summary,
-}: TrendCardProps) {
-  const path = buildTrendPath(
-    points.map((point) => point.value),
-    400,
-    150,
-  );
-
-  return (
-    <div className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30 shadow-soft flex flex-col min-h-[320px]">
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <h4 className="text-2xl font-bold text-on-surface tracking-tight mb-1">
-            {title}
-          </h4>
-          <p className="text-base text-on-surface-variant">{subtitle}</p>
-        </div>
-        <div className="bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5">
-          <TrendingUp size={16} strokeWidth={3} />
-          {summary}
-        </div>
-      </div>
-
-      <div className="flex-1 relative w-full h-full min-h-[160px] flex items-end">
-        <svg
-          className="w-full h-full absolute inset-0"
-          preserveAspectRatio="none"
-          viewBox="0 0 400 150"
-        >
-          <line
-            className="text-on-surface"
-            stroke="currentColor"
-            strokeDasharray="4 4"
-            strokeOpacity="0.1"
-            x1="0"
-            x2="400"
-            y1="20"
-            y2="20"
-          ></line>
-          <line
-            className="text-on-surface"
-            stroke="currentColor"
-            strokeDasharray="4 4"
-            strokeOpacity="0.1"
-            x1="0"
-            x2="400"
-            y1="85"
-            y2="85"
-          ></line>
-          <line
-            className="text-on-surface"
-            stroke="currentColor"
-            strokeOpacity="0.1"
-            x1="0"
-            x2="400"
-            y1="150"
-            y2="150"
-          ></line>
-          <path
-            className={`${accentClassName} drop-shadow-md`}
-            d={path}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="4"
-          ></path>
-        </svg>
-        <div className="absolute bottom-0 left-0 w-full flex justify-between text-xs font-medium text-on-surface-variant translate-y-6">
-          {points.map((point) => (
-            <span key={point.label}>{formatTrendLabel(point.label)}</span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function getSimpleStatus(
-  value: number,
-  goodThreshold: number,
-): 'Baik' | 'Perlu perhatian' {
-  return value >= goodThreshold ? 'Baik' : 'Perlu perhatian';
-}
-
 export default function Progress() {
   const [progress, setProgress] = useState<PatientProgress | null>(null);
+  const [sessionHistory, setSessionHistory] = useState<import('../types/remotion').SessionHistoryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastLoadedAt, setLastLoadedAt] = useState<Date | null>(null);
@@ -160,9 +22,13 @@ export default function Progress() {
       setIsLoading(true);
       setErrorMessage(null);
 
-      const patientProgress = await remotionApi.getPatientProgress();
+      const [patientProgress, history] = await Promise.all([
+        remotionApi.getPatientProgress(),
+        remotionApi.getSessionHistory(),
+      ]);
 
       setProgress(patientProgress);
+      setSessionHistory(history);
       setLastLoadedAt(new Date());
     } catch (error) {
       setErrorMessage(
@@ -208,21 +74,7 @@ export default function Progress() {
     );
   }
 
-  const adherenceOffset = 251.2 - (251.2 * progress.adherence_percent) / 100;
-  const romGain = progress.average_rom - progress.range_of_motion_trend[0].value;
-  const extensionGain =
-    (progress.extension_force_indicator ?? 0) -
-    progress.extension_force_trend[0].value;
-  const qualityGain =
-    progress.average_movement_quality_score -
-    progress.movement_quality_trend[0].value;
-  const lastLoadedLabel = lastLoadedAt
-    ? lastLoadedAt.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      })
-    : 'Belum diperbarui';
+  const isNoData = progress.data_basis === 'no_session_data';
 
   return (
     <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-8 w-full max-w-6xl mx-auto">
@@ -232,12 +84,7 @@ export default function Progress() {
             Ikhtisar Perkembangan Latihan
           </h2>
           <p className="text-lg text-on-surface-variant">
-            Ikhtisar ini menunjukkan konsistensi latihan, kualitas postur,
-            kualitas gerakan, dan ketersediaan data sensor dari data
-            pemantauan backend/mock.
-          </p>
-          <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
-            AI Kamera membantu memantau postur. Repetisi dan ROM membutuhkan data sensor IMU. Latihan Finger Extension membutuhkan data flex sensor.
+            {progress.progress_message}
           </p>
           <p className="text-xs text-on-surface-variant mt-2">
             Fitur ini membantu memantau latihan dan tidak menggantikan evaluasi fisioterapis.
@@ -253,144 +100,157 @@ export default function Progress() {
         </button>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/30 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-            Konsistensi latihan
-          </p>
-          <p className="text-2xl font-bold text-primary mt-2">
-            {getSimpleStatus(progress.adherence_percent, 80)}
-          </p>
-          <p className="text-sm text-on-surface-variant mt-2">
-            Berdasarkan sesi latihan yang sudah selesai.
+      {isNoData ? (
+        <div className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30 shadow-soft text-center py-16">
+          <p className="text-lg text-on-surface-variant">
+            Belum ada histori sesi latihan resmi. Mulai dan selesaikan sesi latihan terlebih dahulu agar perkembangan dapat dihitung.
           </p>
         </div>
-        <div className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/30 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-            Tren kualitas postur
-          </p>
-          <p className="text-2xl font-bold text-primary mt-2">
-            Menunggu data sensor
-          </p>
-          <p className="text-sm text-on-surface-variant mt-2">
-            Ringkasan AI Kamera muncul setelah sesi langsung.
-          </p>
-        </div>
-        <div className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/30 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-            Tren kualitas gerakan
-          </p>
-          <p className="text-2xl font-bold text-primary mt-2">
-            {getSimpleStatus(progress.average_movement_quality_score, 75)}
-          </p>
-          <p className="text-sm text-on-surface-variant mt-2">
-            Berdasarkan skor pemantauan prototipe.
-          </p>
-        </div>
-        <div className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/30 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-            Ketersediaan data sensor
-          </p>
-          <p className="text-2xl font-bold text-primary mt-2">
-            Data demo/baseline
-          </p>
-          <p className="text-sm text-on-surface-variant mt-2">
-            Data perangkat keras ditampilkan saat sensor terhubung.
-          </p>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-8 bg-gradient-to-br from-tertiary-container to-primary-container rounded-3xl p-8 flex flex-col justify-center relative overflow-hidden shadow-soft text-white min-h-[220px]">
-          <div className="relative z-10 flex flex-col sm:flex-row items-start gap-6">
-            <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-sm border border-white/20">
-              <Activity size={32} className="text-white" strokeWidth={2} />
-            </div>
-            <div>
-              <h3 className="text-3xl font-bold text-white mb-3 leading-tight tracking-tight">
-                Ringkasan pemantauan mingguan prototipe
-              </h3>
-              <p className="text-white/90 text-lg leading-relaxed max-w-2xl">
-                Nilai ini merangkum tren mingguan backend/mock untuk
-                pemantauan latihan. Pembaruan terakhir: {lastLoadedLabel}.
-              </p>
-            </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Jumlah sesi selesai
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.completed_session_count}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Total repetisi valid
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.total_valid_repetitions}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Total durasi latihan
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.total_duration_seconds} dtk
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Rata-rata kualitas gerakan
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.average_movement_quality}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Rata-rata ROM
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.average_rom}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Rata-rata indikator Finger Extension
+            </p>
+            <p className="text-3xl font-bold text-primary mt-2">
+              {progress.average_extension_indicator}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft md:col-span-2">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Catatan postur yang paling sering muncul
+            </p>
+            <p className="text-xl font-bold text-primary mt-2 leading-tight">
+              {progress.most_common_posture_warning}
+            </p>
+          </div>
+          
+          <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft md:col-span-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
+              Sumber data perkembangan
+            </p>
+            <p className="text-xl font-bold text-primary mt-2">
+              {progress.data_basis === 'session_history' ? 'session_history' : progress.data_basis}
+            </p>
           </div>
         </div>
+      )}
 
-        <div className="md:col-span-4 bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30 shadow-soft flex flex-col justify-between min-h-[220px]">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-sm font-bold text-on-surface-variant uppercase tracking-wider">
-              Kepatuhan
-            </h4>
-            <Calendar size={20} className="text-primary" />
-          </div>
+      {/* Ringkasan Monitoring Fisioterapis Section */}
+      <div className="bg-tertiary-container text-on-tertiary-container rounded-3xl p-8 shadow-soft">
+        <h3 className="text-2xl font-bold mb-2">Ringkasan Monitoring Fisioterapis</h3>
+        <p className="text-sm opacity-80 mb-8">
+          Ringkasan ini membantu pemantauan latihan dan tidak menggantikan evaluasi fisioterapis.
+        </p>
 
-          <div className="flex-1 flex flex-col justify-center items-center relative">
-            <div className="relative flex items-center justify-center w-36 h-36">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle
-                  className="stroke-surface-container-high"
-                  cx="50"
-                  cy="50"
-                  fill="none"
-                  r="40"
-                  strokeWidth="8"
-                ></circle>
-                <circle
-                  className="stroke-primary drop-shadow-sm transition-all duration-1000 ease-in-out"
-                  cx="50"
-                  cy="50"
-                  fill="none"
-                  r="40"
-                  strokeDasharray="251.2"
-                  strokeDashoffset={adherenceOffset}
-                  strokeLinecap="round"
-                  strokeWidth="8"
-                ></circle>
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <span className="text-4xl font-bold text-on-surface leading-none tracking-tight">
-                  {formatPercent(progress.adherence_percent)}
-                </span>
+        {isNoData ? (
+          <p className="text-base font-medium opacity-90">Belum ada sesi resmi yang dapat diringkas.</p>
+        ) : (() => {
+          const sessions = sessionHistory?.sessions || [];
+          
+          let monitoringNote = '';
+          const hasPendingSources = sessions.some(s => Object.values(s.data_sources || {}).includes('pending'));
+          const hasPostureWarning = progress.most_common_posture_warning && 
+                                    progress.most_common_posture_warning !== 'Tidak ada' && 
+                                    progress.most_common_posture_warning !== 'Posture acceptable' && 
+                                    progress.most_common_posture_warning !== 'No posture data available';
+          
+          if (hasPostureWarning) {
+            monitoringNote = 'Perhatikan catatan postur yang sering muncul saat sesi berikutnya.';
+          } else if (hasPendingSources) {
+            monitoringNote = 'Beberapa sumber data belum selalu aktif. Pastikan sensor dan AI Kamera siap sebelum sesi.';
+          } else if (progress.average_movement_quality >= 70) {
+            monitoringNote = 'Latihan sudah tercatat dengan kualitas gerakan yang cukup baik. Tetap pantau konsistensi sesi.';
+          } else {
+            monitoringNote = 'Pantau terus perkembangan pasien pada sesi berikutnya.';
+          }
+
+          const lastExercise = sessions.length > 0 ? sessions[sessions.length - 1].exercise_type : '-';
+          const recordedExercises = Array.from(new Set(sessions.map(s => s.exercise_type))).join(', ') || '-';
+          const activeDataSources = Array.from(new Set(
+            sessions.flatMap(s => Object.entries(s.data_sources || {}).filter(([_, v]) => v === 'live').map(([k]) => k))
+          )).join(', ') || '-';
+
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Jumlah sesi selesai</p>
+                <p className="text-xl font-bold mt-1">{progress.completed_session_count}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Latihan terakhir</p>
+                <p className="text-xl font-bold mt-1">{lastExercise}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Latihan yang tercatat</p>
+                <p className="text-xl font-bold mt-1">{recordedExercises}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Rata-rata kualitas gerakan</p>
+                <p className="text-xl font-bold mt-1">{progress.average_movement_quality}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Catatan postur dominan</p>
+                <p className="text-xl font-bold mt-1">{progress.most_common_posture_warning}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80">Sumber data yang aktif</p>
+                <p className="text-xl font-bold mt-1">{activeDataSources}</p>
+              </div>
+              
+              <div className="md:col-span-2 mt-4 p-5 bg-on-tertiary-container/10 rounded-2xl">
+                <p className="text-sm font-bold uppercase tracking-widest opacity-80 mb-2">Catatan monitoring</p>
+                <p className="text-lg font-medium">{monitoringNote}</p>
               </div>
             </div>
-          </div>
-          <p className="text-sm font-medium text-center text-on-surface-variant mt-4">
-            {progress.sessions_completed}/{progress.sessions_target} sesi
-            selesai
-          </p>
-        </div>
-
-        <div className="md:col-span-6">
-          <TrendCard
-            title="Tren ROM"
-            subtitle="Membutuhkan data sensor IMU"
-            points={progress.range_of_motion_trend}
-            accentClassName="stroke-primary"
-            summary={`+${formatDegrees(romGain)}`}
-          />
-        </div>
-
-        <div className="md:col-span-6">
-          <TrendCard
-            title="Tren Ekstensi"
-            subtitle="Membutuhkan data flex sensor"
-            points={progress.extension_force_trend}
-            accentClassName="stroke-inverse-primary"
-            summary={`+${extensionGain.toFixed(1)}`}
-          />
-        </div>
-
-        <div className="md:col-span-12">
-          <TrendCard
-            title="Tren Kualitas Gerakan"
-            subtitle="Skor pemantauan latihan prototipe"
-            points={progress.movement_quality_trend}
-            accentClassName="stroke-primary"
-            summary={`+${qualityGain.toFixed(0)}`}
-          />
-        </div>
+          );
+        })()}
       </div>
     </div>
   );

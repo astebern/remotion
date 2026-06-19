@@ -730,8 +730,7 @@ export default function Results({
               Insight Postur AI
             </h2>
             <p className="text-sm text-on-surface-variant mt-1">
-              Insight postur AI untuk sesi ini. Ini bukan skor klinis atau
-              diagnosis.
+              Insight postur AI untuk sesi ini. Fitur ini membantu memantau latihan dan tidak menggantikan evaluasi fisioterapis.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">

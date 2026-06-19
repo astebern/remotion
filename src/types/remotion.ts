@@ -240,38 +240,21 @@ export interface DeviceStatus {
 }
 
 export interface PatientProgress {
-  patient_id: string;
-  patient_name: string;
-  period_start: string;
-  period_end: string;
-  sessions_completed: number;
-  sessions_target: number;
-  adherence_percent: number;
-  average_accuracy_percent: number;
+  completed_session_count: number;
+  total_valid_repetitions: number;
+  total_duration_seconds: number;
+  average_movement_quality: number;
   average_rom: number;
-  average_movement_quality_score: number;
-  grip_strength_indicator?: number | null;
-  extension_force_indicator: number | null;
-  session_trend: Array<{
-    label: string;
-    completed: number;
-  }>;
-  range_of_motion_trend: Array<{
-    label: string;
-    value: number;
-  }>;
-  grip_strength_trend?: Array<{
-    label: string;
-    value: number;
-  }>;
-  extension_force_trend: Array<{
-    label: string;
-    value: number;
-  }>;
-  movement_quality_trend: Array<{
-    label: string;
-    value: number;
-  }>;
+  average_extension_indicator: number;
+  most_common_posture_warning: string;
+  latest_session_at_ms: number;
+  data_basis: 'session_history' | 'demo_baseline' | 'no_session_data';
+  progress_message: string;
+}
+
+export interface SessionHistoryResponse {
+  patient_id: string;
+  sessions: CurrentSessionResult[];
 }
 
 export interface SessionState {
