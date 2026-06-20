@@ -1690,9 +1690,35 @@ export default function Session({
               </div>
             </div>
             <label className="flex flex-col gap-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                IP ESP32
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  IP ESP32
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                    imuWebSocket.status === 'connected'
+                      ? 'bg-green-500/15 text-green-600'
+                      : imuWebSocket.status === 'connecting'
+                        ? 'bg-amber-500/15 text-amber-600'
+                        : imuWebSocket.status === 'error'
+                          ? 'bg-red-500/15 text-red-600'
+                          : 'bg-on-surface-variant/10 text-on-surface-variant'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-2 w-2 rounded-full ${
+                      imuWebSocket.status === 'connected'
+                        ? 'bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.5)]'
+                        : imuWebSocket.status === 'connecting'
+                          ? 'bg-amber-500 animate-pulse'
+                          : imuWebSocket.status === 'error'
+                            ? 'bg-red-500'
+                            : 'bg-on-surface-variant/40'
+                    }`}
+                  />
+                  {imuWebSocketStatusLabels[imuWebSocket.status]}
+                </span>
+              </div>
               <input
                 value={esp32Ip}
                 onChange={(event) => setEsp32Ip(event.target.value)}
@@ -1722,7 +1748,7 @@ export default function Session({
                   !isCurrentExerciseImuBased ||
                   imuWebSocket.status !== 'connected'
                 }
-                className="h-11 rounded-full bg-secondary-container disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-secondary-container text-sm font-bold"
+                className="h-11 rounded-full bg-tertiary-container disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-tertiary-container text-sm font-bold"
               >
                 Set Baseline IMU
               </button>
