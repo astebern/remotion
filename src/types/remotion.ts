@@ -121,6 +121,14 @@ export interface LiveImuSessionData {
   average_rom: number | null;
   motion_status: MotionStatus;
   last_received_at_ms: number | null;
+  ax?: number | null;
+  ay?: number | null;
+  az?: number | null;
+  gx?: number | null;
+  gy?: number | null;
+  gz?: number | null;
+  pitch?: number | null;
+  roll?: number | null;
 }
 
 export interface LiveFingerExtensionSessionData {

@@ -124,6 +124,15 @@ function formatRefreshTime(value: Date | null): string {
   });
 }
 
+function formatImuDebugValue(
+  value: number | null | undefined,
+  digits = 3,
+): string {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? value.toFixed(digits)
+    : 'Belum ada';
+}
+
 const imuWebSocketStatusLabels: Record<ImuWebSocketStatus, string> = {
   idle: 'Belum terhubung',
   connecting: 'Menghubungkan',
@@ -1004,6 +1013,37 @@ export default function Session({
     imuWebSocket.status === 'connected' ||
     imuWebSocket.status === 'connecting';
   const imuLatestProcessed = imuWebSocket.latestProcessed;
+  const hasBackendImuDebugData =
+    hasLiveImuData &&
+    typeof liveImu?.ax === 'number' &&
+    typeof liveImu?.gx === 'number';
+  const hasFrontendImuDebugData = Boolean(imuLatestProcessed);
+  const imuDebugSource = hasBackendImuDebugData
+    ? 'Backend sesi'
+    : hasFrontendImuDebugData
+      ? 'WebSocket/prosesor frontend'
+      : 'Belum ada data IMU';
+  const imuDebugData = {
+    ax: hasBackendImuDebugData ? liveImu?.ax : imuLatestProcessed?.ax,
+    ay: hasBackendImuDebugData ? liveImu?.ay : imuLatestProcessed?.ay,
+    az: hasBackendImuDebugData ? liveImu?.az : imuLatestProcessed?.az,
+    gx: hasBackendImuDebugData ? liveImu?.gx : imuLatestProcessed?.gx,
+    gy: hasBackendImuDebugData ? liveImu?.gy : imuLatestProcessed?.gy,
+    gz: hasBackendImuDebugData ? liveImu?.gz : imuLatestProcessed?.gz,
+    pitch: hasBackendImuDebugData ? liveImu?.pitch : imuLatestProcessed?.pitch,
+    roll: hasBackendImuDebugData ? liveImu?.roll : imuLatestProcessed?.roll,
+    reps: hasBackendImuDebugData
+      ? liveImu?.current_reps
+      : imuLatestProcessed?.rep_count,
+    status: hasBackendImuDebugData
+      ? liveImu?.motion_status
+      : imuLatestProcessed?.motion_status,
+  };
+  const imuDebugReceivedAt = hasBackendImuDebugData
+    ? liveImu?.last_received_at_ms
+      ? formatRefreshTime(new Date(liveImu.last_received_at_ms))
+      : 'Belum diperbarui'
+    : formatRefreshTime(imuWebSocket.lastMessageAt);
   const imuStatusLabel = isCurrentExerciseImuBased
     ? imuWebSocket.processedCount > 0
       ? 'Data IMU diterima'
@@ -1389,7 +1429,7 @@ export default function Session({
             )}
           </div>
 
-          <div className="w-full h-full relative bg-surface-container flex items-center justify-center overflow-hidden">
+          <div className="w-full flex-1 min-h-[360px] relative bg-surface-container flex items-center justify-center overflow-hidden">
             {previewStream ? (
               <video
                 ref={videoRef}
@@ -1419,6 +1459,85 @@ export default function Session({
                 dikirim.
               </p>
             </div>
+          </div>
+          <div className="shrink-0 border-t border-surface-container bg-surface-container-lowest p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                  Debug Data IMU
+                </p>
+                <p className="text-sm font-semibold text-on-surface mt-1">
+                  Sumber: {imuDebugSource}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-on-surface-variant">
+                  Diterima
+                </p>
+                <p className="text-sm font-bold text-on-surface">
+                  {imuDebugReceivedAt}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div>
+                <p className="text-xs text-on-surface-variant">ax</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.ax, 4)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">ay</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.ay, 4)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">az</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.az, 4)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">gyro x</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.gx, 6)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">gyro y</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.gy, 6)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">gyro z</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.gz, 6)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">pitch / roll</p>
+                <p className="text-base font-bold text-on-surface">
+                  {formatImuDebugValue(imuDebugData.pitch, 1)} /{' '}
+                  {formatImuDebugValue(imuDebugData.roll, 1)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-on-surface-variant">rep / status</p>
+                <p className="text-base font-bold text-on-surface">
+                  {imuDebugData.reps ?? 0} /{' '}
+                  {imuDebugData.status
+                    ? formatMotionStatus(imuDebugData.status)
+                    : 'Menunggu'}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs font-semibold text-on-surface-variant mt-3 leading-relaxed">
+              Jika angka akselerasi/gyro berubah tetapi repetisi tetap 0,
+              kemungkinan threshold atau baseline IMU belum sesuai untuk gerakan
+              saat ini.
+            </p>
           </div>
         </section>
 

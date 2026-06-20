@@ -591,6 +591,14 @@ def get_session_live_data(
         "average_rom": None,
         "motion_status": "WAITING",
         "last_received_at_ms": None,
+        "ax": None,
+        "ay": None,
+        "az": None,
+        "gx": None,
+        "gy": None,
+        "gz": None,
+        "pitch": None,
+        "roll": None,
     }
     pending_finger_extension = {
         "source_state": "pending",
@@ -643,6 +651,14 @@ def get_session_live_data(
             "average_rom": estimate_imu_rom(imu),
             "motion_status": str(imu.get("motion_status") or "UNKNOWN"),
             "last_received_at_ms": imu.get("received_at_ms"),
+            "ax": imu.get("ax"),
+            "ay": imu.get("ay"),
+            "az": imu.get("az"),
+            "gx": imu.get("gx"),
+            "gy": imu.get("gy"),
+            "gz": imu.get("gz"),
+            "pitch": imu.get("pitch"),
+            "roll": imu.get("roll"),
         }
 
     return response

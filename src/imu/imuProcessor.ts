@@ -315,6 +315,12 @@ export class ImuProcessor {
   }
 
   setBaseline(): void {
+    if (!this.angleInitialized) {
+      this.baselineSet = false;
+      this.feedbackText = 'waiting for imu baseline';
+      return;
+    }
+
     this.baselinePitch = this.pitch;
     this.baselineRoll = this.roll;
     this.baselineSet = true;
