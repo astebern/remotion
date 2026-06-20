@@ -597,6 +597,9 @@ export default function Session({
     useState<Date | null>(null);
   const [livePostureMessage, setLivePostureMessage] =
     useState<string | null>(null);
+  const [imuSimulationMessage, setImuSimulationMessage] =
+    useState<string | null>(null);
+  const [isSendingImuSimulation, setIsSendingImuSimulation] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [esp32Ip, setEsp32Ip] = useState('');
@@ -1249,6 +1252,69 @@ export default function Session({
     }
   }
 
+  async function handleImuSimulation() {
+    if (!isCurrentExerciseImuBased) {
+      setImuSimulationMessage(
+        'Simulasi IMU tidak tersedia untuk Finger Extension.',
+      );
+      return;
+    }
+
+    if (sessionStatus !== 'running' || backendSession?.status !== 'running') {
+      setImuSimulationMessage(
+        'Mulai sesi terlebih dahulu sebelum mengirim simulasi IMU.',
+      );
+      return;
+    }
+
+    const patientId = summary?.patient.patient_id ?? activePatientProfile.patient_id;
+    const exerciseType = selectedExerciseId;
+    const timestampBase = Date.now();
+
+    setIsSendingImuSimulation(true);
+    setImuSimulationMessage('Mengirim simulasi IMU 3 repetisi...');
+
+    try {
+      for (let repCount = 1; repCount <= 3; repCount += 1) {
+        await remotionApi.postImuData({
+          source: 'imu',
+          patient_id: patientId,
+          exercise_type: exerciseType,
+          timestamp_ms: timestampBase + repCount * 50,
+          ax: 0.04 * repCount,
+          ay: 0.02,
+          az: 9.81,
+          gx: 0.01,
+          gy: 0.12 * repCount,
+          gz: 0.02,
+          pitch: 35 + repCount * 10,
+          roll: 3 + repCount,
+          motion_status: 'MOVING',
+          rep_count: repCount,
+        });
+      }
+
+      if (sessionStartedAtMs) {
+        const liveData = await remotionApi.getSessionLiveData(
+          patientId,
+          exerciseType,
+          sessionStartedAtMs,
+        );
+        setLiveSessionData(liveData);
+      }
+
+      setImuSimulationMessage(
+        'Simulasi IMU terkirim. Ini hanya data demo, bukan data hardware asli.',
+      );
+    } catch {
+      setImuSimulationMessage(
+        'Simulasi IMU belum bisa dikirim. Pastikan backend berjalan.',
+      );
+    } finally {
+      setIsSendingImuSimulation(false);
+    }
+  }
+
   async function handleEnablePreview() {
     await ensureAiWebcamEnabled();
   }
@@ -1597,6 +1663,34 @@ export default function Session({
                     Math.abs(imuLatestProcessed.delta_roll),
                   ).toFixed(1)}
                   deg. Status: {formatMotionStatus(imuLatestProcessed.motion_status)}.
+                </p>
+              )}
+            </div>
+            <div className="bg-surface-container-lowest rounded-2xl p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                Fallback Demo IMU
+              </p>
+              <p className="text-xs font-semibold text-on-surface-variant mt-2 leading-relaxed">
+                Mode ini hanya simulasi untuk demo jika ESP32 belum terhubung.
+                Data hardware asli tetap berasal dari WebSocket ESP32.
+              </p>
+              <button
+                onClick={() => void handleImuSimulation()}
+                disabled={!isCurrentExerciseImuBased || isSendingImuSimulation}
+                className="mt-4 h-11 w-full rounded-full bg-tertiary-container disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-tertiary-container text-sm font-bold"
+              >
+                {isSendingImuSimulation
+                  ? 'Mengirim Simulasi...'
+                  : 'Simulasi IMU 3 Repetisi'}
+              </button>
+              {!isCurrentExerciseImuBased && (
+                <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">
+                  Simulasi IMU tidak aktif untuk Finger Extension.
+                </p>
+              )}
+              {imuSimulationMessage && (
+                <p className="text-xs font-semibold text-on-surface-variant mt-3 leading-relaxed">
+                  {imuSimulationMessage}
                 </p>
               )}
             </div>
