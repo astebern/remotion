@@ -129,8 +129,35 @@ const imuWebSocketStatusLabels: Record<ImuWebSocketStatus, string> = {
   connecting: 'Menghubungkan',
   connected: 'Terhubung',
   disconnected: 'Terputus',
-  error: 'Gangguan koneksi',
+  error: 'Error koneksi',
 };
+
+const imuExerciseValidationStatus: Array<{
+  exerciseType: ImuExerciseType;
+  label: string;
+  status: string;
+}> = [
+  {
+    exerciseType: 'elbow_flexion',
+    label: 'Elbow Flexion',
+    status: 'siap diuji hardware',
+  },
+  {
+    exerciseType: 'front_arm_raise',
+    label: 'Front Arm Raise',
+    status: 'konfigurasi tersedia, tuning threshold pending',
+  },
+  {
+    exerciseType: 'side_arm_raise',
+    label: 'Side Arm Raise',
+    status: 'konfigurasi tersedia, tuning threshold pending',
+  },
+  {
+    exerciseType: 'circular_motion',
+    label: 'Circular Motion',
+    status: 'konfigurasi tersedia, tuning threshold pending',
+  },
+];
 
 const fusionSourceLabels: Record<FusionSourceState, string> = {
   live: 'Langsung',
@@ -974,6 +1001,11 @@ export default function Session({
     imuWebSocket.status === 'connected' ||
     imuWebSocket.status === 'connecting';
   const imuLatestProcessed = imuWebSocket.latestProcessed;
+  const imuStatusLabel = isCurrentExerciseImuBased
+    ? imuWebSocket.processedCount > 0
+      ? 'Data IMU diterima'
+      : imuWebSocketStatusLabels[imuWebSocket.status]
+    : 'Tidak relevan untuk latihan ini';
   const primaryControlLabel =
     sessionStatus === 'running'
       ? 'Jeda'
@@ -1464,6 +1496,13 @@ export default function Session({
                 imu_raw di peramban. Data mentah tidak dikirim langsung ke
                 backend.
               </p>
+              <div className="mt-3 rounded-2xl bg-surface-container-lowest p-4 text-xs font-semibold text-on-surface-variant leading-relaxed space-y-1">
+                <p>Gunakan IP ESP32 yang tampil pada OLED atau Serial Monitor.</p>
+                <p>Pastikan laptop dan ESP32 berada pada WiFi yang sama.</p>
+                <p>
+                  Klik Set Baseline IMU saat tangan berada di posisi awal.
+                </p>
+              </div>
             </div>
             <label className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
@@ -1508,9 +1547,7 @@ export default function Session({
                 Status IMU
               </p>
               <p className="text-sm font-semibold text-on-surface mt-2">
-                {isCurrentExerciseImuBased
-                  ? imuWebSocketStatusLabels[imuWebSocket.status]
-                  : 'Tidak relevan untuk latihan ini'}
+                {imuStatusLabel}
               </p>
               <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">
                 {isCurrentExerciseImuBased
@@ -1562,6 +1599,26 @@ export default function Session({
                   deg. Status: {formatMotionStatus(imuLatestProcessed.motion_status)}.
                 </p>
               )}
+            </div>
+            <div className="bg-surface-container-lowest rounded-2xl p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                Status Validasi Latihan IMU
+              </p>
+              <div className="mt-3 space-y-2">
+                {imuExerciseValidationStatus.map((item) => (
+                  <p
+                    key={item.exerciseType}
+                    className="text-xs font-semibold text-on-surface-variant leading-relaxed"
+                  >
+                    <span className="text-on-surface">{item.label}:</span>{' '}
+                    {item.status}
+                  </p>
+                ))}
+              </div>
+              <p className="text-xs text-on-surface-variant mt-3 leading-relaxed">
+                Front Arm Raise, Side Arm Raise, dan Circular Motion belum
+                diklaim tervalidasi penuh sampai pengujian hardware selesai.
+              </p>
             </div>
           </div>
 

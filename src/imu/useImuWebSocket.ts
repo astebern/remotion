@@ -215,6 +215,11 @@ export function useImuWebSocket({
         setLatestProcessed(processed);
         setProcessedCount((count) => count + 1);
         setLastMessageAt(new Date());
+        setMessage(
+          shouldPostToBackendRef.current
+            ? 'Data IMU diterima. Payload terproses siap dikirim ke backend.'
+            : 'Data IMU diterima. Payload akan dikirim saat sesi backend berjalan.',
+        );
 
         const backendPayload = processorRef.current.toBackendPayload(
           patientIdRef.current,
