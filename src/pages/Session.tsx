@@ -1584,8 +1584,8 @@ export default function Session({
             </p>
           </div>
 
-          {/* 🟡 Sembunyikan dari pengguna: IMU Hardware / Koneksi ESP32 */}
-          <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-4" style={{ display: 'none' }}>
+          {/* Panel hardware/testing: IMU Hardware / Koneksi ESP32 */}
+          <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
                 IMU Hardware
