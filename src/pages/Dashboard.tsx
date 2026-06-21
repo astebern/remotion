@@ -566,12 +566,12 @@ export default function Dashboard({
 
   return (
     <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-10">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6">
         <div>
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-on-background">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-on-background break-words">
             Halo, {firstName}
           </h2>
-          <p className="text-lg text-on-surface-variant mt-3 max-w-2xl leading-relaxed">
+          <p className="text-base md:text-lg text-on-surface-variant mt-2 md:mt-3 max-w-2xl leading-relaxed">
             Pemantauan latihan siap membantu sesi hari ini.
           </p>
         </div>
@@ -580,10 +580,10 @@ export default function Dashboard({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-surface-container-low rounded-3xl p-6 shadow-soft relative overflow-hidden group border border-outline-variant/20">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+        <div className="lg:col-span-8 bg-surface-container-low rounded-3xl p-5 md:p-6 shadow-soft relative overflow-hidden group border border-outline-variant/20">
           <div className="relative z-10 flex flex-col h-full justify-between items-start gap-5">
-            <div className="flex flex-row w-full justify-between items-start gap-4">
+            <div className="flex flex-col sm:flex-row w-full justify-between items-start gap-4">
               <div>
                 <div className="flex items-center gap-2 text-primary mb-3">
                   <Calendar size={20} className="stroke-[2.5px]" />
@@ -649,12 +649,12 @@ export default function Dashboard({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-surface-container-lowest rounded-3xl p-8 shadow-soft border border-outline-variant/30 flex flex-col">
-          <div className="flex items-center justify-between mb-8">
-            <h4 className="text-xl font-bold text-on-surface tracking-tight">
+        <div className="lg:col-span-4 bg-surface-container-lowest rounded-3xl p-5 md:p-8 shadow-soft border border-outline-variant/30 flex flex-col">
+          <div className="flex items-center justify-between mb-6 md:mb-8">
+            <h4 className="text-lg md:text-xl font-bold text-on-surface tracking-tight break-words">
               Status Perangkat
             </h4>
-            <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-outline">
+            <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-outline shrink-0">
               <Database size={20} />
             </div>
           </div>
@@ -699,54 +699,39 @@ export default function Dashboard({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div className="bg-surface-container-lowest rounded-3xl p-6 shadow-soft border border-outline-variant/30">
-          <div className="flex items-center justify-between mb-5">
-            <h4 className="text-lg font-bold text-on-surface">
-              Mode Data
-            </h4>
-            <Server size={22} className="text-primary" />
-          </div>
-          <span className="inline-flex px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold uppercase tracking-wide">
-            {formatBackendModeLabel(summary.backend_mock_mode.mode)}
-          </span>
-          <p className="text-sm text-on-surface-variant leading-relaxed mt-4">
-            {formatBackendModeMessage(summary.backend_mock_mode.mode)}
-          </p>
-        </div>
-
-        <div className="bg-surface-container-lowest rounded-3xl p-6 shadow-soft border border-outline-variant/30">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 shadow-soft border border-outline-variant/30">
           <div className="flex items-center justify-between mb-5">
             <h4 className="text-lg font-bold text-on-surface">
               Hasil Terbaru
             </h4>
-            <TrendingUp size={22} className="text-primary" />
+            <TrendingUp size={22} className="text-primary shrink-0" />
           </div>
-          <p className="text-3xl font-bold text-primary">
+          <p className="text-3xl font-bold text-primary break-words">
             {formatReps(
               latestResult.valid_repetition,
               latestResult.total_repetition,
             )}
           </p>
-          <p className="text-sm text-on-surface-variant mt-2">
+          <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
             Repetisi valid, rata-rata ROM {formatDegrees(latestResult.average_rom)}
           </p>
           <button
             onClick={() => onNavigate('results')}
-            className="mt-5 h-10 px-5 rounded-full bg-primary text-on-primary text-sm font-bold"
+            className="mt-5 h-10 px-5 w-full sm:w-auto rounded-full bg-primary text-on-primary text-sm font-bold"
           >
             Lihat Hasil
           </button>
         </div>
 
-        <div className="bg-surface-container-lowest rounded-3xl p-6 shadow-soft border border-outline-variant/30">
+        <div className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 shadow-soft border border-outline-variant/30">
           <div className="flex items-center justify-between mb-5">
             <h4 className="text-lg font-bold text-on-surface">
               Kualitas Gerakan
             </h4>
-            <BrainCircuit size={22} className="text-primary" />
+            <BrainCircuit size={22} className="text-primary shrink-0" />
           </div>
-          <p className="text-4xl font-bold text-primary">
+          <p className="text-4xl font-bold text-primary break-words">
             {movementQuality}
             <span className="text-xl text-on-surface-variant">/100</span>
           </p>
@@ -758,138 +743,61 @@ export default function Dashboard({
           </div>
         </div>
 
-        <div className={`rounded-3xl p-6 shadow-soft border ${postureState.isWarning ? 'bg-error-container/80 border-[#ffb4ab]' : 'bg-surface-container-lowest border-outline-variant/30'}`}>
+        <div className={`rounded-3xl p-5 md:p-6 shadow-soft border md:col-span-2 lg:col-span-1 ${postureState.isWarning ? 'bg-error-container/80 border-[#ffb4ab]' : 'bg-surface-container-lowest border-outline-variant/30'}`}>
           <div className="flex items-center justify-between mb-5">
             <h4 className={`text-lg font-bold ${postureState.isWarning ? 'text-on-error-container' : 'text-on-surface'}`}>
               Status Postur
             </h4>
             {postureState.isWarning ? (
-              <AlertTriangle size={22} className="text-on-error-container" />
+              <AlertTriangle size={22} className="text-on-error-container shrink-0" />
             ) : (
-              <Activity size={22} className="text-primary" />
+              <Activity size={22} className="text-primary shrink-0" />
             )}
           </div>
-          <p className={`text-base font-bold ${postureState.isWarning ? 'text-on-error-container' : 'text-on-surface'}`}>
+          <p className={`text-base font-bold leading-relaxed break-words ${postureState.isWarning ? 'text-on-error-container' : 'text-on-surface'}`}>
             {postureState.text}
           </p>
-          <p className={`text-sm mt-2 ${postureState.isWarning ? 'text-on-error-container/90' : 'text-on-surface-variant'}`}>
+          <p className={`text-sm mt-2 leading-relaxed break-words ${postureState.isWarning ? 'text-on-error-container/90' : 'text-on-surface-variant'}`}>
             Tampilan kamera:{' '}
             {summary.posture_warning.valid_camera_frame ? 'jelas' : 'belum jelas'}
           </p>
         </div>
       </section>
 
-      <section className="bg-surface-container-lowest rounded-3xl p-6 shadow-soft border border-outline-variant/30 flex flex-col gap-5">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div>
-            <h3 className="text-2xl font-bold text-on-surface tracking-tight">
-              Ringkasan Sumber Data
-            </h3>
-            <p className="text-sm text-on-surface-variant mt-1">
-              Sumber data yang dipakai backend untuk hasil latihan terakhir.
-            </p>
-          </div>
-          <span className="px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold">
-            Kepercayaan {formatResultConfidence(latestResult.result_confidence)}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-surface-container-low rounded-2xl p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-              IMU
-            </p>
-            <p className="text-lg font-bold text-on-surface mt-2">
-              {formatFusionSourceState(dataSources.imu)}
-            </p>
-          </div>
-          <div className="bg-surface-container-low rounded-2xl p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-              Finger Extension
-            </p>
-            <p className="text-lg font-bold text-on-surface mt-2">
-              {formatFusionSourceState(dataSources.finger_extension)}
-            </p>
-          </div>
-          <div className="bg-surface-container-low rounded-2xl p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-              AI Kamera/Postur
-            </p>
-            <p className="text-lg font-bold text-on-surface mt-2">
-              {formatFusionSourceState(dataSources.posture)}
-            </p>
-          </div>
-          <div className="bg-surface-container-low rounded-2xl p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-              Kepercayaan Hasil
-            </p>
-            <p className="text-lg font-bold text-on-surface mt-2">
-              {formatResultConfidence(latestResult.result_confidence)}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-surface-container-lowest rounded-3xl p-8 shadow-soft border border-outline-variant/30 flex flex-col gap-6">
+      <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-8 shadow-soft border border-outline-variant/30 flex flex-col gap-6">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
           <div>
             <div className="flex items-center gap-2 text-primary mb-3">
-              <Video size={22} />
+              <Video size={22} className="shrink-0" />
               <span className="text-sm font-bold uppercase tracking-widest text-[#00685d]">
                 Analisis Postur AI Kamera
               </span>
             </div>
-            <h3 className="text-3xl font-bold text-on-surface tracking-tight">
+            <h3 className="text-2xl md:text-3xl font-bold text-on-surface tracking-tight break-words">
               Pemantauan postur AI Kamera
             </h3>
-            <p className="text-base text-on-surface-variant mt-3 max-w-3xl leading-relaxed">
-              Dasbor membaca hasil postur dari backend. AI Kamera membantu
-              memantau postur, sementara IMU dan sensor Finger Extension masih
-              dapat tampil sebagai data dasar/demo saat perangkat belum aktif.
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge state={cameraDevice?.state ?? 'disconnected'} />
-            <span className="px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold">
-              {formatBackendModeLabel(summary.backend_mock_mode.mode)}
-            </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-surface-container-low rounded-2xl p-5">
-            <p className="text-sm font-bold text-on-surface-variant uppercase tracking-widest">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-surface-container-low rounded-2xl p-4 md:p-5">
+            <p className="text-xs md:text-sm font-bold text-on-surface-variant uppercase tracking-widest">
               Latihan Saat Ini
             </p>
-            <p className="text-xl font-bold text-on-surface mt-2">
+            <p className="text-lg md:text-xl font-bold text-on-surface mt-2 break-words">
               {latestExerciseTitle}
             </p>
           </div>
-          <div className="bg-surface-container-low rounded-2xl p-5">
-            <p className="text-sm font-bold text-on-surface-variant uppercase tracking-widest">
+          <div className="bg-surface-container-low rounded-2xl p-4 md:p-5">
+            <p className="text-xs md:text-sm font-bold text-on-surface-variant uppercase tracking-widest">
               Kualitas Gerakan
             </p>
-            <p className="text-3xl font-bold text-primary mt-2">
+            <p className="text-2xl md:text-3xl font-bold text-primary mt-2">
               {movementQuality}
-              <span className="text-base text-on-surface-variant">/100</span>
-            </p>
-          </div>
-          <div className="bg-surface-container-low rounded-2xl p-5">
-            <p className="text-sm font-bold text-on-surface-variant uppercase tracking-widest">
-              Status Kamera/Postur
-            </p>
-            <p className="text-base font-semibold text-on-surface mt-2">
-              {hasAiPostureFeedback
-                ? `Aktif: ${postureRecordLabel}`
-                : 'Menunggu umpan balik postur AI Kamera'}
-            </p>
-          </div>
-          <div className="bg-surface-container-low rounded-2xl p-5">
-            <p className="text-sm font-bold text-on-surface-variant uppercase tracking-widest">
-              Pembaruan Tampilan Terakhir
-            </p>
-            <p className="text-base font-semibold text-on-surface mt-2">
-              {aiRefreshLabel}
+              <span className="text-sm md:text-base text-on-surface-variant">/100</span>
             </p>
           </div>
         </div>

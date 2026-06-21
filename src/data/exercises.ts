@@ -24,7 +24,7 @@ export const exerciseDefinitions: ExerciseDefinition[] = [
       'Avoid lifting the shoulder.',
       'Stop if sharp pain appears.',
     ],
-    image_src: defaultImageSrc,
+    image_src: '/images/elbow_flexion_male_1782023730020.jpg',
   },
   {
     id: 'front_arm_raise',
@@ -43,7 +43,7 @@ export const exerciseDefinitions: ExerciseDefinition[] = [
       'Keep the trunk upright.',
       'Avoid shrugging the shoulder.',
     ],
-    image_src: defaultImageSrc,
+    image_src: '/images/front_arm_raise_no_dumbbell_1782023622254.jpg',
   },
   {
     id: 'side_arm_raise',
@@ -62,7 +62,7 @@ export const exerciseDefinitions: ExerciseDefinition[] = [
       'Keep the neck relaxed.',
       'Do not lean the trunk away from the moving arm.',
     ],
-    image_src: defaultImageSrc,
+    image_src: '/images/side_arm_raise_front_pov_1782022811531.jpg',
   },
   {
     id: 'circular_motion',
@@ -81,7 +81,7 @@ export const exerciseDefinitions: ExerciseDefinition[] = [
       'Keep circles small if fatigue appears.',
       'Avoid rapid swinging.',
     ],
-    image_src: defaultImageSrc,
+    image_src: '/images/circular_motion_male_no_accents_1782024216529.jpg',
   },
   {
     id: 'finger_extension',
@@ -100,7 +100,7 @@ export const exerciseDefinitions: ExerciseDefinition[] = [
       'Avoid breath holding.',
       'Stop if hand pain or numbness increases.',
     ],
-    image_src: gripImageSrc,
+    image_src: '/images/finger_extension_no_accents_1782024228103.jpg',
   },
 ];
 

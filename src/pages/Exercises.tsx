@@ -88,11 +88,11 @@ export default function Exercises({
             key={exercise.id}
             className="group bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-soft border border-surface-variant/50 hover:shadow-soft-lg transition-all duration-300 flex flex-col sm:flex-row gap-8 items-center relative overflow-hidden"
           >
-            <div className="w-full sm:w-56 h-56 rounded-2xl bg-surface-container flex-shrink-0 overflow-hidden relative border border-outline-variant/20 transform group-hover:-translate-y-1 transition-transform duration-500">
+            <div className="w-full sm:w-56 h-56 flex-shrink-0 overflow-hidden relative transform group-hover:-translate-y-1 transition-transform duration-500">
               <img
                 src={exercise.image_src}
                 alt={exercise.title}
-                className="w-full h-full object-cover mix-blend-multiply opacity-90"
+                className="w-full h-full object-contain mix-blend-multiply opacity-90 contrast-[1.1] brightness-[1.05]"
               />
             </div>
 

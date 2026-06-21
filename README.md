@@ -93,7 +93,7 @@ Start the backend:
 ```powershell
 cd <project-root>
 cd backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 For ESP32 devices on the same WiFi, run the backend on all network interfaces:

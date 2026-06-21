@@ -429,30 +429,30 @@ export default function Results({
 
   if (!currentSessionForExercise) {
     return (
-      <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-6 w-full max-w-6xl mx-auto">
+      <div className="px-4 py-6 md:px-10 md:py-12 flex flex-col gap-6 w-full max-w-6xl mx-auto">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-on-background tracking-tight mb-2">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-on-background tracking-tight mb-2 break-words">
             Hasil Sesi Saat Ini
           </h1>
-          <p className="text-lg text-on-surface-variant">
+          <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
             Belum ada hasil sesi resmi untuk latihan ini.
           </p>
           <span className="inline-flex mt-4 px-4 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-bold">
             Sumber hasil: Menunggu sesi backend resmi
           </span>
           {sessionResultMessage && (
-            <p className="text-sm font-semibold text-on-surface-variant mt-2">
+            <p className="text-sm font-semibold text-on-surface-variant mt-2 leading-relaxed">
               {sessionResultMessage}
             </p>
           )}
         </div>
         {exerciseSelector}
-        <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-4">
+        <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
               Hasil Demo/Backend Terakhir
             </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
+            <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
               Data ini hanya referensi demo atau baseline backend. Nilai ini
               tidak dicampur ke hasil sesi resmi yang sedang ditunggu.
             </p>
@@ -557,14 +557,14 @@ export default function Results({
     : 'Sumber hasil: Data demo/baseline';
 
   return (
-    <div className="px-6 py-8 md:px-10 md:py-12 flex flex-col gap-8 w-full max-w-6xl mx-auto">
+    <div className="px-4 py-6 md:px-10 md:py-12 flex flex-col gap-6 md:gap-8 w-full max-w-6xl mx-auto">
       <div>
-        <h1 className="text-4xl md:text-5xl font-bold text-on-background tracking-tight mb-2">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-on-background tracking-tight mb-2 break-words">
           {isCurrentSessionResult
             ? 'Hasil Sesi Saat Ini'
             : 'Hasil Demo/Backend Terakhir'}
         </h1>
-        <p className="text-lg text-on-surface-variant">
+        <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
           {isCurrentSessionResult
             ? currentSessionLabel
             : `Menampilkan hasil backend terbaru untuk ${exercise.title}. Label sumber data menunjukkan apakah nilai berasal dari data langsung, data dasar/demo, menunggu, atau tidak relevan.`}
@@ -579,7 +579,7 @@ export default function Results({
           {resultSourceLabel}
         </span>
         {isCurrentSessionResult && currentSessionForExercise?.session_id && (
-          <p className="text-sm font-semibold text-on-surface-variant mt-2">
+          <p className="text-sm font-semibold text-on-surface-variant mt-2 break-all">
             ID Sesi: {currentSessionForExercise.session_id}
           </p>
         )}
@@ -589,7 +589,7 @@ export default function Results({
           </p>
         )}
         {(sessionResultMessage || currentSessionForExercise?.backend_warning) && (
-          <p className="text-sm font-semibold text-on-surface-variant mt-2">
+          <p className="text-sm font-semibold text-on-surface-variant mt-2 leading-relaxed">
             {sessionResultMessage ?? currentSessionForExercise?.backend_warning}
           </p>
         )}
@@ -598,16 +598,16 @@ export default function Results({
       {exerciseSelector}
 
       {isCurrentSessionResult && currentSessionForExercise && (
-        <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
+        <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
           <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
               Metadata Sesi
             </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
+            <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
               Ringkasan identitas hasil sesi yang sedang ditampilkan.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-surface-container-low rounded-2xl p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
                 ID Sesi
@@ -632,52 +632,17 @@ export default function Results({
                 {exercise.title}
               </p>
             </div>
-            <div className="bg-surface-container-low rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Tingkat keyakinan
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatResultConfidence(currentSessionForExercise.result_confidence)}
-              </p>
-            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-surface-container-low rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                IMU
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(currentSessionForExercise.data_sources.imu)}
-              </p>
-            </div>
-            <div className="bg-surface-container-low rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Finger Extension
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(
-                  currentSessionForExercise.data_sources.finger_extension,
-                )}
-              </p>
-            </div>
-            <div className="bg-surface-container-low rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                AI Kamera
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(currentSessionForExercise.data_sources.posture)}
-              </p>
-            </div>
-          </div>
+
         </section>
       )}
 
-      <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
+      <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
         <div>
-          <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+          <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
             Ringkasan Latihan Hari Ini
           </h2>
-          <p className="text-base text-on-surface-variant mt-2 leading-relaxed">
+          <p className="text-sm md:text-base text-on-surface-variant mt-2 leading-relaxed">
             {patientSummary.plainSummary}
           </p>
         </div>
@@ -735,17 +700,15 @@ export default function Results({
             </p>
           </div>
         </div>
-        <p className="text-xs font-semibold text-on-surface-variant leading-relaxed">
-          AI Kamera membantu memantau postur. Repetisi dan ROM membutuhkan data sensor IMU. Latihan Finger Extension membutuhkan data flex sensor.
-        </p>
+
       </section>
 
-      <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
+      <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
         <div>
-          <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+          <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
             Ringkasan pemantauan latihan
           </h2>
-          <p className="text-sm text-on-surface-variant mt-1">
+          <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
             {isCurrentSessionResult
               ? 'Ringkasan prototipe untuk sesi saat ini.'
               : 'Ringkasan prototipe untuk hasil backend terbaru, bukan hitungan sesi langsung.'}
@@ -797,12 +760,12 @@ export default function Results({
       </section>
 
       {isCurrentSessionResult && currentPostureSummary && (
-        <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
+        <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
           <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
               Insight Postur AI
             </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
+            <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
               Insight postur AI untuk sesi ini. Fitur ini membantu memantau latihan dan tidak menggantikan evaluasi fisioterapis.
             </p>
           </div>
@@ -888,13 +851,11 @@ export default function Results({
               </p>
             </div>
           </div>
-          <p className="text-xs font-semibold text-on-surface-variant leading-relaxed">
-            AI Kamera membantu memantau postur. Repetisi dan ROM membutuhkan data sensor IMU. Latihan Finger Extension membutuhkan data flex sensor.
-          </p>
+
         </section>
       )}
 
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-6">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-6">
         <MetricCard
           label="Repetisi Valid"
           value={String(displayResult.valid_repetition)}
@@ -949,12 +910,12 @@ export default function Results({
       </section>
 
       {isCurrentSessionResult && latestResult && (
-        <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-4">
+        <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight break-words">
               Hasil Demo/Backend Terakhir
             </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
+            <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
               Data referensi saja. Nilai ini tidak disalin ke hasil sesi saat
               ini.
             </p>
@@ -1009,117 +970,16 @@ export default function Results({
         </section>
       )}
 
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
-          <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
-              Rincian Skor
-            </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
-              Skor hanya ditampilkan saat backend menandai komponen tersebut tersedia.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <MetricCard
-              label="Skor Repetisi"
-              value={formatScore(scoreBreakdown.repetition_score)}
-              progressPercent={
-                typeof scoreBreakdown.repetition_score === 'number'
-                  ? scoreBreakdown.repetition_score
-                  : undefined
-              }
-            />
-            <MetricCard
-              label="Skor ROM"
-              value={formatScore(scoreBreakdown.rom_score)}
-              progressPercent={
-                typeof scoreBreakdown.rom_score === 'number'
-                  ? scoreBreakdown.rom_score
-                  : undefined
-              }
-            />
-            <MetricCard
-              label="Skor Ekstensi"
-              value={formatScore(scoreBreakdown.extension_score)}
-              detail={
-                scoreBreakdown.extension_score == null
-                  ? 'Tidak relevan atau belum tersedia'
-                  : 'Kontribusi Finger Extension'
-              }
-              progressPercent={
-                typeof scoreBreakdown.extension_score === 'number'
-                  ? scoreBreakdown.extension_score
-                  : undefined
-              }
-            />
-            <MetricCard
-              label="Skor Postur"
-              value={formatScore(scoreBreakdown.posture_score)}
-              progressPercent={
-                typeof scoreBreakdown.posture_score === 'number'
-                  ? scoreBreakdown.posture_score
-                  : undefined
-              }
-            />
-          </div>
-        </div>
-
-        <div className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/30 shadow-soft flex flex-col gap-5">
-          <div>
-            <h2 className="text-2xl font-bold text-on-surface tracking-tight">
-              Sumber Data
-            </h2>
-            <p className="text-sm text-on-surface-variant mt-1">
-              Atribusi backend untuk hasil latihan terbaru.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-surface-container-low rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                IMU
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(dataSources.imu)}
-              </p>
-            </div>
-            <div className="bg-surface-container-low rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Finger Extension
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(dataSources.finger_extension)}
-              </p>
-            </div>
-            <div className="bg-surface-container-low rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                AI Kamera/Postur
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatFusionSourceState(dataSources.posture)}
-              </p>
-            </div>
-            <div className="bg-surface-container-low rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Kepercayaan Hasil
-              </p>
-              <p className="text-lg font-bold text-on-surface mt-2">
-                {formatResultConfidence(displayResult.result_confidence)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30 shadow-soft flex flex-col gap-6">
+      <section className="bg-surface-container-lowest rounded-3xl p-5 md:p-8 border border-outline-variant/30 shadow-soft flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
-            <p className="text-sm font-bold text-primary uppercase tracking-widest mb-2">
+            <p className="text-xs md:text-sm font-bold text-primary uppercase tracking-widest mb-2">
               Pasien {displayResult.patient_id}
             </p>
-            <h2 className="text-3xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-2xl md:text-3xl font-bold text-on-surface tracking-tight break-words">
               {exercise?.title ?? displayResult.exercise_type}
             </h2>
-            <p className="text-base text-on-surface-variant mt-3 max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-base text-on-surface-variant mt-2 md:mt-3 max-w-2xl leading-relaxed">
               {translateFeedback(displayResult.feedback, displayResult.posture_warning)}
             </p>
           </div>

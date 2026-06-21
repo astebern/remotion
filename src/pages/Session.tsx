@@ -1396,7 +1396,7 @@ export default function Session({
         </button>
       </div>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0 z-10 relative">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 min-h-0 z-10 relative">
         <section className="lg:col-span-8 bg-surface-container-lowest rounded-3xl border border-surface-container shadow-soft overflow-hidden flex flex-col relative group h-full max-h-[70vh] lg:max-h-none">
           <div className="absolute top-6 left-6 z-20 bg-background/90 backdrop-blur-md px-5 py-2.5 rounded-full flex items-center gap-3 shadow-md border border-surface-container">
             <div className="w-3 h-3 rounded-full bg-error animate-pulse"></div>
@@ -1449,99 +1449,15 @@ export default function Session({
               <div className="w-72 h-72 border-2 border-dashed border-tertiary rounded-full opacity-30 animate-[spin_20s_linear_infinite]"></div>
               <div className="absolute w-2 h-2 bg-tertiary rounded-full animate-ping"></div>
             </div>
-            <div className="absolute bottom-8 left-8 right-8 bg-surface/90 backdrop-blur-md p-4 rounded-xl border border-outline-variant/30 text-center shadow-lg">
-              <p className="text-sm text-on-surface font-medium leading-relaxed">
-                Analisis postur AI Kamera berjalan lokal dari pratinjau kamera
-                ini.
-              </p>
-              <p className="text-xs text-on-surface-variant font-semibold mt-2">
-                Video tidak dikirim ke backend. Hanya pengukuran postur yang
-                dikirim.
+            <div className="absolute bottom-4 left-4 right-4 bg-surface/90 backdrop-blur-md p-2 rounded-lg border border-outline-variant/30 text-center shadow-md">
+              <p className="text-xs text-on-surface font-medium">
+                Analisis postur AI Kamera berjalan lokal dari pratinjau kamera ini.
               </p>
             </div>
-          </div>
-          <div className="shrink-0 border-t border-surface-container bg-surface-container-lowest p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                  Debug Data IMU
-                </p>
-                <p className="text-sm font-semibold text-on-surface mt-1">
-                  Sumber: {imuDebugSource}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-on-surface-variant">
-                  Diterima
-                </p>
-                <p className="text-sm font-bold text-on-surface">
-                  {imuDebugReceivedAt}
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-              <div>
-                <p className="text-xs text-on-surface-variant">ax</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.ax, 4)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">ay</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.ay, 4)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">az</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.az, 4)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">gyro x</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.gx, 6)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">gyro y</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.gy, 6)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">gyro z</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.gz, 6)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">pitch / roll</p>
-                <p className="text-base font-bold text-on-surface">
-                  {formatImuDebugValue(imuDebugData.pitch, 1)} /{' '}
-                  {formatImuDebugValue(imuDebugData.roll, 1)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-on-surface-variant">rep / status</p>
-                <p className="text-base font-bold text-on-surface">
-                  {imuDebugData.reps ?? 0} /{' '}
-                  {imuDebugData.status
-                    ? formatMotionStatus(imuDebugData.status)
-                    : 'Menunggu'}
-                </p>
-              </div>
-            </div>
-            <p className="text-xs font-semibold text-on-surface-variant mt-3 leading-relaxed">
-              Jika angka akselerasi/gyro berubah tetapi repetisi tetap 0,
-              kemungkinan threshold atau baseline IMU belum sesuai untuk gerakan
-              saat ini.
-            </p>
           </div>
         </section>
 
-        <section className="lg:col-span-4 flex flex-col gap-6 h-full overflow-y-auto">
+        <section className="lg:col-span-4 flex flex-col gap-4 md:gap-6 h-full overflow-y-auto">
           <div className="shrink-0">
             <div className="mb-3">
               <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
@@ -1562,7 +1478,7 @@ export default function Session({
                 </p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-3 md:gap-6">
               <MetricCard
                 label="Repetisi Saat Ini"
                 value={formatReps(currentSessionReps, targetReps)}
@@ -1668,7 +1584,8 @@ export default function Session({
             </p>
           </div>
 
-          <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-4">
+          {/* 🟡 Sembunyikan dari pengguna: IMU Hardware / Koneksi ESP32 */}
+          <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-4" style={{ display: 'none' }}>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
                 IMU Hardware
@@ -1765,100 +1682,9 @@ export default function Session({
                   ? imuWebSocket.message
                   : 'Latihan Finger Extension menggunakan flex sensor, bukan IMU.'}
               </p>
-              <div className="grid grid-cols-2 gap-3 mt-4">
-                <div>
-                  <p className="text-xs text-on-surface-variant">
-                    Payload diproses
-                  </p>
-                  <p className="text-base font-bold text-on-surface">
-                    {imuWebSocket.processedCount}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-on-surface-variant">
-                    Payload terkirim
-                  </p>
-                  <p className="text-base font-bold text-on-surface">
-                    {imuWebSocket.postedCount}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-on-surface-variant">
-                    Pesan diabaikan
-                  </p>
-                  <p className="text-base font-bold text-on-surface">
-                    {imuWebSocket.ignoredCount}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-on-surface-variant">
-                    Data terakhir
-                  </p>
-                  <p className="text-base font-bold text-on-surface">
-                    {imuLastMessageLabel}
-                  </p>
-                </div>
-              </div>
-              {imuLatestProcessed && (
-                <p className="text-xs font-semibold text-on-surface-variant mt-4 leading-relaxed">
-                  Repetisi prosesor: {imuLatestProcessed.rep_count}. ROM
-                  perkiraan dari delta pitch/roll:{' '}
-                  {Math.max(
-                    Math.abs(imuLatestProcessed.delta_pitch),
-                    Math.abs(imuLatestProcessed.delta_roll),
-                  ).toFixed(1)}
-                  deg. Status: {formatMotionStatus(imuLatestProcessed.motion_status)}.
-                </p>
-              )}
+
             </div>
-            <div className="bg-surface-container-lowest rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Fallback Demo IMU
-              </p>
-              <p className="text-xs font-semibold text-on-surface-variant mt-2 leading-relaxed">
-                Mode ini hanya simulasi untuk demo jika ESP32 belum terhubung.
-                Data hardware asli tetap berasal dari WebSocket ESP32.
-              </p>
-              <button
-                onClick={() => void handleImuSimulation()}
-                disabled={!isCurrentExerciseImuBased || isSendingImuSimulation}
-                className="mt-4 h-11 w-full rounded-full bg-tertiary-container disabled:bg-surface-container-high disabled:text-on-surface-variant text-on-tertiary-container text-sm font-bold"
-              >
-                {isSendingImuSimulation
-                  ? 'Mengirim Simulasi...'
-                  : 'Simulasi IMU 3 Repetisi'}
-              </button>
-              {!isCurrentExerciseImuBased && (
-                <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">
-                  Simulasi IMU tidak aktif untuk Finger Extension.
-                </p>
-              )}
-              {imuSimulationMessage && (
-                <p className="text-xs font-semibold text-on-surface-variant mt-3 leading-relaxed">
-                  {imuSimulationMessage}
-                </p>
-              )}
-            </div>
-            <div className="bg-surface-container-lowest rounded-2xl p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-                Status Validasi Latihan IMU
-              </p>
-              <div className="mt-3 space-y-2">
-                {imuExerciseValidationStatus.map((item) => (
-                  <p
-                    key={item.exerciseType}
-                    className="text-xs font-semibold text-on-surface-variant leading-relaxed"
-                  >
-                    <span className="text-on-surface">{item.label}:</span>{' '}
-                    {item.status}
-                  </p>
-                ))}
-              </div>
-              <p className="text-xs text-on-surface-variant mt-3 leading-relaxed">
-                Front Arm Raise, Side Arm Raise, dan Circular Motion belum
-                diklaim tervalidasi penuh sampai pengujian hardware selesai.
-              </p>
-            </div>
+
           </div>
 
           <div className="bg-surface-container-low rounded-3xl p-6 border border-surface-variant shadow-soft flex flex-col gap-5">
@@ -2113,7 +1939,7 @@ export default function Session({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mt-auto shrink-0 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mt-auto shrink-0 pt-2">
             <button
               onClick={() => void handlePrimaryControl()}
               disabled={isPreparingAiWebcam || isSessionRequestPending}
