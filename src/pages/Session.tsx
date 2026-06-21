@@ -302,6 +302,10 @@ function formatMotionStatus(status: SessionLiveData['imu']['motion_status']): st
 
 function formatExtensionStatus(status: string | undefined): string {
   switch (status) {
+    case 'BASELINE':
+      return 'Baseline';
+    case 'PEAK':
+      return 'Puncak';
     case 'IDLE':
       return 'Diam';
     case 'EXTENDING':
@@ -934,7 +938,15 @@ export default function Session({
         ? liveFingerExtension.current_reps
         : 0;
   const currentSessionRom =
-    isCurrentExerciseImuBased && liveImu ? liveImu.average_rom : null;
+    isCurrentExerciseImuBased && liveImu
+      ? liveImu.average_rom
+      : isCurrentExerciseFingerExtension && liveFingerExtension
+        ? liveFingerExtension.extension_angle
+        : null;
+  const currentExtensionAngle =
+    isCurrentExerciseFingerExtension && liveFingerExtension
+      ? liveFingerExtension.extension_angle
+      : null;
   const currentExtensionPercent =
     isCurrentExerciseFingerExtension && liveFingerExtension
       ? liveFingerExtension.extension_percent
@@ -1513,16 +1525,18 @@ export default function Session({
               {isCurrentExerciseFingerExtension ? (
                 <>
                   <MetricCard
-                    label="Ekstensi Saat Ini"
+                    label="ROM Saat Ini"
                     value={
-                      currentExtensionPercent === null
+                      currentExtensionAngle === null
                         ? 'Belum tersedia'
-                        : `${currentExtensionPercent.toFixed(1)}%`
+                        : formatDegrees(currentExtensionAngle)
                     }
                     detail={
                       hasLiveFingerExtensionData
-                        ? 'Diperbarui dari flex sensor'
-                        : 'Menunggu data ekstensi dari flex sensor'
+                        ? currentExtensionPercent === null
+                          ? 'Diperbarui dari flex sensor'
+                          : `${currentExtensionPercent.toFixed(1)}% dari flex sensor`
+                        : 'Menunggu ROM dari flex sensor'
                     }
                   />
                   <MetricCard

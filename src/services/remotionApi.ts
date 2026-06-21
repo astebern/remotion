@@ -624,6 +624,7 @@ function normalizeSessionLiveData(
     finger_extension: {
       source_state: 'pending',
       current_reps: 0,
+      extension_angle: null,
       extension_percent: null,
       extension_status: 'WAITING',
       extension_force_indicator: null,
@@ -672,6 +673,7 @@ function normalizeSessionLiveData(
           ? fingerExtensionSourceState
           : 'pending',
       current_reps: asNumber(fingerExtension.current_reps, 0),
+      extension_angle: asNullableNumber(fingerExtension.extension_angle),
       extension_percent: asNullableNumber(fingerExtension.extension_percent),
       extension_status: asString(
         fingerExtension.extension_status,

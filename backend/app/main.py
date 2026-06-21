@@ -43,6 +43,8 @@ IMU_EXERCISES = {
 }
 FINGER_EXTENSION_EXERCISE = "finger_extension"
 LIVE_SENSOR_WINDOW_MS = 30_000
+FINGER_EXTENSION_PEAK_THRESHOLD_DEG = 60.0
+finger_extension_rep_states: dict[str, dict[str, Any]] = {}
 
 app = FastAPI(
     title="ReMotion Backend API",
@@ -81,6 +83,56 @@ def build_ingestion_record(payload: dict[str, Any]) -> dict[str, Any]:
 
     if record.get("timestamp_ms") is None:
         record["timestamp_ms"] = received_at_ms
+
+    return record
+
+
+def reset_finger_extension_rep_state(patient_id: str) -> None:
+    finger_extension_rep_states[patient_id] = {
+        "status": "BASELINE",
+        "rep_count": 0,
+        "peak_extension": 0.0,
+    }
+
+
+def normalize_finger_extension_record(record: dict[str, Any]) -> dict[str, Any]:
+    patient_id = str(record.get("patient_id") or "P001")
+    state = finger_extension_rep_states.setdefault(
+        patient_id,
+        {
+            "status": "BASELINE",
+            "rep_count": 0,
+            "peak_extension": 0.0,
+        },
+    )
+
+    try:
+        extension_angle = float(record.get("extension_angle") or 0.0)
+    except (TypeError, ValueError):
+        extension_angle = 0.0
+
+    previous_status = str(state.get("status") or "BASELINE")
+    rep_count = int(state.get("rep_count") or 0)
+    peak_extension = float(state.get("peak_extension") or 0.0)
+
+    if extension_angle > FINGER_EXTENSION_PEAK_THRESHOLD_DEG:
+        extension_status = "PEAK"
+        peak_extension = max(peak_extension, extension_angle)
+    else:
+        if previous_status == "PEAK":
+            rep_count += 1
+        extension_status = "BASELINE"
+
+    state["status"] = extension_status
+    state["rep_count"] = rep_count
+    state["peak_extension"] = peak_extension
+
+    record["extension_status"] = extension_status
+    record["extension_rep_count"] = rep_count
+    record["peak_extension"] = max(
+        float(record.get("peak_extension") or 0.0),
+        peak_extension,
+    )
 
     return record
 
@@ -473,6 +525,9 @@ def start_session(payload: dict[str, Any]):
     if exercise_type not in IMU_EXERCISES and exercise_type != FINGER_EXTENSION_EXERCISE:
         raise HTTPException(status_code=400, detail="Unsupported exercise_type")
 
+    if exercise_type == FINGER_EXTENSION_EXERCISE:
+        reset_finger_extension_rep_state(patient_id)
+
     session = {
         "session_id": f"session-{uuid.uuid4().hex[:12]}",
         "patient_id": patient_id,
@@ -603,6 +658,7 @@ def get_session_live_data(
     pending_finger_extension = {
         "source_state": "pending",
         "current_reps": 0,
+        "extension_angle": None,
         "extension_percent": None,
         "extension_status": "WAITING",
         "extension_force_indicator": None,
@@ -626,6 +682,7 @@ def get_session_live_data(
             response["finger_extension"] = {
                 "source_state": "live",
                 "current_reps": int(finger_extension.get("extension_rep_count") or 0),
+                "extension_angle": finger_extension.get("extension_angle"),
                 "extension_percent": finger_extension.get("extension_percent"),
                 "extension_status": str(
                     finger_extension.get("extension_status") or "UNKNOWN"
@@ -699,6 +756,7 @@ def receive_imu_data(payload: IMUData):
 def receive_grip_data(payload: dict[str, Any]):
     record = build_ingestion_record(payload)
     if record.get("source") == "finger_extension" or record.get("exercise_type") == "finger_extension":
+        record = normalize_finger_extension_record(record)
         add_finger_extension_record(record)
         return {
             "status": "received",
@@ -717,6 +775,7 @@ def receive_grip_data(payload: dict[str, Any]):
 @app.post("/api/finger-extension-data")
 def receive_finger_extension_data(payload: FingerExtensionData):
     record = build_ingestion_record(payload.model_dump())
+    record = normalize_finger_extension_record(record)
     add_finger_extension_record(record)
 
     return {

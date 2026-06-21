@@ -143,23 +143,24 @@ def send_finger_extension_payload(
     patient_id: str,
     rep_count: int,
 ) -> None:
-    extension_percent = min(85.0, 35.0 + rep_count * 7.5)
-    payload = {
-        "source": "finger_extension",
-        "patient_id": patient_id,
-        "exercise_type": "finger_extension",
-        "timestamp_ms": now_ms(),
-        "flex_raw": 1500 + rep_count * 55,
-        "flex_normalized": round(extension_percent, 1),
-        "extension_angle": round((extension_percent / 100) * 60, 1),
-        "extension_percent": round(extension_percent, 1),
-        "extension_status": "EXTENDING",
-        "extension_rep_count": rep_count,
-        "peak_extension": round(min(90.0, extension_percent + 8), 1),
-        "average_extension": round(max(0.0, extension_percent - 6), 1),
-        "extension_force_indicator": round(min(82.0, 42.0 + rep_count * 5.2), 1),
-    }
-    request_json("POST", make_url(base_url, "/api/finger-extension-data"), payload)
+    for extension_angle, extension_status in ((66.0, "EXTENDING"), (42.0, "RELEASING")):
+        extension_percent = min(100.0, round((extension_angle / 80.0) * 100, 1))
+        payload = {
+            "source": "finger_extension",
+            "patient_id": patient_id,
+            "exercise_type": "finger_extension",
+            "timestamp_ms": now_ms(),
+            "flex_raw": 1500 + rep_count * 55,
+            "flex_normalized": extension_percent,
+            "extension_angle": extension_angle,
+            "extension_percent": extension_percent,
+            "extension_status": extension_status,
+            "extension_rep_count": rep_count,
+            "peak_extension": 66.0,
+            "average_extension": 54.0,
+            "extension_force_indicator": round(min(82.0, 42.0 + rep_count * 5.2), 1),
+        }
+        request_json("POST", make_url(base_url, "/api/finger-extension-data"), payload)
 
 
 def assert_equal(actual: Any, expected: Any, message: str) -> None:

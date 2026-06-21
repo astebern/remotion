@@ -134,6 +134,7 @@ export interface LiveImuSessionData {
 export interface LiveFingerExtensionSessionData {
   source_state: Extract<FusionSourceState, 'live' | 'pending' | 'missing'>;
   current_reps: number;
+  extension_angle: number | null;
   extension_percent: number | null;
   extension_status: string;
   extension_force_indicator: number | null;

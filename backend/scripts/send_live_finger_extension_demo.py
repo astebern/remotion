@@ -14,9 +14,12 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def build_payload(rep_count: int) -> dict[str, Any]:
-    extension_percent = min(85.0, 35.0 + rep_count * 7.5)
-    extension_angle = round((extension_percent / 100) * 60, 1)
+def build_payload(
+    rep_count: int,
+    extension_angle: float,
+    extension_status: str,
+) -> dict[str, Any]:
+    extension_percent = min(100.0, round((extension_angle / 80.0) * 100, 1))
     force_indicator = min(82.0, 42.0 + rep_count * 5.2)
 
     return {
@@ -25,13 +28,13 @@ def build_payload(rep_count: int) -> dict[str, Any]:
         "exercise_type": "finger_extension",
         "timestamp_ms": now_ms(),
         "flex_raw": 1500 + rep_count * 55,
-        "flex_normalized": round(extension_percent, 1),
+        "flex_normalized": extension_percent,
         "extension_angle": extension_angle,
-        "extension_percent": round(extension_percent, 1),
-        "extension_status": "EXTENDING" if rep_count > 0 else "IDLE",
+        "extension_percent": extension_percent,
+        "extension_status": extension_status,
         "extension_rep_count": rep_count,
-        "peak_extension": round(min(90.0, extension_percent + 8), 1),
-        "average_extension": round(max(0.0, extension_percent - 6), 1),
+        "peak_extension": 66.0,
+        "average_extension": 54.0,
         "extension_force_indicator": round(force_indicator, 1),
     }
 
@@ -66,9 +69,11 @@ def main() -> None:
     print(f"Demo reps: {reps}")
 
     for rep_count in range(1, reps + 1):
-        payload = build_payload(rep_count)
-        result = post_payload(args.backend_url, payload)
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        for extension_angle, extension_status in ((66.0, "EXTENDING"), (42.0, "RELEASING")):
+            payload = build_payload(rep_count, extension_angle, extension_status)
+            result = post_payload(args.backend_url, payload)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            time.sleep(max(0.05, interval_seconds / 2))
         if rep_count < reps:
             time.sleep(interval_seconds)
 
